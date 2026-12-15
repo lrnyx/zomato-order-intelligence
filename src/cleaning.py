@@ -87,3 +87,49 @@ def check_orders(df):
     ).all()
 
     assert pd.api.types.is_numeric_dtype(df['order_value_inr'])
+
+
+def flag_outliers(train, test):
+    train = train.copy()
+    test = test.copy()
+
+    q1 = train['order_value_inr'].quantile(0.25)
+    q3 = train['order_value_inr'].quantile(0.75)
+    iqr = q3 - q1
+
+    lower = q1 - 1.5 * iqr
+    upper = q3 + 1.5 * iqr
+
+    for df in [train, test]:
+        df['is_value_outlier'] = (
+            (df['order_value_inr'] < lower) |
+            (df['order_value_inr'] > upper)
+        ).astype(int)
+
+    return train, test
+
+
+def impute_train_test(train, test):
+    train = train.copy()
+    test = test.copy()
+
+    numeric_cols = [
+        'distance_km',
+        'prep_time_min',
+        'rider_load'
+    ]
+
+    for col in numeric_cols:
+        median = train[col].median()
+        train[col] = train[col].fillna(median)
+        test[col] = test[col].fillna(median)
+
+    weather_mode = train['weather'].mode()[0]
+
+    train['weather'] = train['weather'].fillna(weather_mode)
+    test['weather'] = test['weather'].fillna(weather_mode)
+
+    assert train.isna().sum().sum() == 0
+    assert test.isna().sum().sum() == 0
+
+    return train, test
