@@ -86,3 +86,33 @@ PYTHONPATH=. python scripts/partA_clean_and_audit.py
 The Part A report is written to `reports/partA_data_audit.md`. All statistical results are computed by the script. The supplied generator uses seed 2026; the train-test split and random sampling use seed 42. The split is stratified on cancellation, and preprocessing statistics and exploratory tests use only the training set. Test data is reserved for final model evaluation in later parts.
 
 Further reproduction commands and model results will be added as the remaining parts are implemented.
+
+## Part B · Stages 1 and 2
+
+Both stages ran on Apple Silicon with Python 3.12.16. The environment pins
+scikit-learn 1.10.0, XGBoost 3.4.1, imbalanced-learn 0.14.2, SHAP 0.54.1
+and tabulate 0.10.0 in requirements.txt. XGBoost worked without a new libomp install.
+From the repository root, use the existing Part A splits and restaurant lookup.
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+PYTHONPATH=. python scripts/partB1_regression.py
+PYTHONPATH=. python scripts/partB2_classification.py
+PYTHONPATH=. python scripts/verify_partB.py
+```
+
+| Stage | Training selection | Test results | Evidence |
+|---|---|---|---|
+| ETA | Lasso, alpha 0.01 | RMSE 4.9176 vs 14.7496 minutes (66.66% lower), MAE 3.5317, R² 0.8888 | [Report](reports/partB_eta_model.md), [81 runs](experiments/experiment_log.csv) |
+| Cancellation | Default logistic regression, OOF threshold 0.10 | AP 0.335988, ROC-AUC 0.806116, INR 5,292.64 per 1,000 vs 7,261.71 at 0.50 | [Report](reports/partB_cancel_risk.md) |
+
+Load only trusted local files from models/ with joblib. Both eta_pipeline.joblib
+and cancel_pipeline.joblib accept cleaned order rows with src/features.py importable
+and data/restaurants.csv available. For either fitted pipeline, use
+`pipe[:-1].transform(rows)` for model inputs, `pipe.named_steps["preprocess"]`
+for the fitted transformer and `pipe.named_steps["model"]` for the estimator.
+Use `pipe.predict_proba(rows)[:, 1] >= threshold` for cancellation alerts with the
+threshold field in models/cancel_threshold.json. Ordinary predict uses the default
+decision boundary. See [verification evidence](docs/verification_log.md).
