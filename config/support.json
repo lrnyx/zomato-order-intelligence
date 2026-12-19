@@ -1,0 +1,10 @@
+{
+  "retriever": "reranked",
+  "threshold": 0.3,
+  "context_size": 3,
+  "rrf_k": 60,
+  "candidates": 10,
+  "cross_encoder_fallback": false,
+  "encoder": "all-MiniLM-L6-v2",
+  "distance": "cosine"
+}
