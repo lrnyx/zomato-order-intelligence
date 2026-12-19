@@ -116,3 +116,32 @@ for the fitted transformer and `pipe.named_steps["model"]` for the estimator.
 Use `pipe.predict_proba(rows)[:, 1] >= threshold` for cancellation alerts with the
 threshold field in models/cancel_threshold.json. Ordinary predict uses the default
 decision boundary. See [verification evidence](docs/verification_log.md).
+
+## B3 and Part C · Neural challenger and customer intelligence
+
+Run from the project root with the existing B2 pipeline, threshold, report and
+Part A audit in place. The pinned environment includes PyTorch 2.16.0 for
+Python 3.12 on Apple Silicon. Training uses the CPU.
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+PYTHONPATH=. python scripts/partB3_neural_challenger.py
+PYTHONPATH=. python scripts/partC_customer_intelligence.py
+PYTHONPATH=. python scripts/verify_partB.py
+```
+
+- [B3 results and epoch log](reports/partB_neural_challenger.md). Keep B2 logistic
+  regression at 0.10. Test AP was 0.335988 versus 0.284033 for the MLP at its
+  validation-selected cutoff of 0.61. Estimated costs were INR 5,292.64 and
+  5,499.58 per 1,000 orders respectively. The checkpoint in models/cancel_mlp.pt
+  contains the best state dictionary for src/neural_model.py. Use CancelMLP(31)
+  with the unchanged B2 pipeline's first two steps, float32 inputs, evaluation
+  mode and sigmoid on the returned logits.
+- [Part C profiles, detection results and ranked restaurants](reports/partC_customer_intelligence.md).
+  Three clusters maximize both the elbow gap and Dunn index. Three principal
+  components preserve 97.24% of variance. Z-scores identified all 120 injected
+  anomalies without false positives. The item model in src/recommender.py reduced
+  rating RMSE from 1.175105 to 1.005450 on the random holdout. Recommendations
+  are computed separately after a full refit.
