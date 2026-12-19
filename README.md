@@ -145,3 +145,79 @@ PYTHONPATH=. python scripts/verify_partB.py
   anomalies without false positives. The item model in src/recommender.py reduced
   rating RMSE from 1.175105 to 1.005450 on the random holdout. Recommendations
   are computed separately after a full refit.
+
+## Part D · Local support assistant
+
+From the project root on Python 3.12.16 (arm64 macOS), install the pinned environment.
+Only installation and the public model download need a network connection. No API key
+is required. Leave the existing datasets in place.
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+HF_HUB_DISABLE_XET=1 python scripts/partD_download.py
+PYTHONPATH=. python scripts/partD_build_index.py
+PYTHONPATH=. python scripts/partD_support_assistant.py
+PYTHONPATH=. python scripts/verify_partD.py
+```
+
+The installation added chromadb 1.5.9, rank-bm25 0.2.2, transformers 4.57.6,
+huggingface_hub 0.36.2, tokenizers 0.22.2 and safetensors 0.8.0 with torch
+2.16.0 retained. The original pins constrained installation. PyTorch aborted
+on import under the restricted execution sandbox (Xbyak_aarch64). The successful
+runs used the same virtual environment outside that sandbox. During the evaluation,
+a simulated unavailable-index traceback is expected as a fail-safe test.
+Greedy generation overrides sampling defaults from the Qwen checkpoint.
+
+- Qwen/Qwen2.5-0.5B-Instruct handles triage, security, policy quotations and judging.
+  Use `app.local.classify_ticket(text, prompt)` with either triage prompt's contents.
+  Evaluation batches the same greedy generator and strict JSON parser.
+- sentence-transformers/all-MiniLM-L6-v2 supplies normalized mean-pooled embeddings.
+  Chroma persists cosine vectors under .chroma/. The public model weights under
+  .local_models/ and the index are excluded from Git.
+- cross-encoder/ms-marco-MiniLM-L-6-v2 reranks ten fused candidates. Initial
+  automatic loading produced NaN scores even with eager attention. Strict loading
+  from safetensors, eager attention and double precision produced finite distinct
+  scores. No hybrid substitute, TF-IDF substitute or language model stub was used.
+- `app.support.answer(question)` reads config/support.json and returns answer,
+  refused, sources and guardrails. Sources identify the retrieved context.
+  Never treat a quote as proof that the relevant policy was selected.
+  Phrase checks and a binary Qwen classifier block on either positive decision.
+
+| Retrieval method | Hit@3 | MRR |
+|---|---:|---:|
+| Dense | 0.8125 | 0.810417 |
+| BM25 | 0.7500 | 0.622396 |
+| Hybrid | 0.8750 | 0.743924 |
+| Reranked | 0.8750 | 0.861979 |
+
+Reranking won the Hit@3 tie on MRR. Cosine threshold 0.30 admitted 16/16 golden
+questions and rejected 6/8 outside questions, giving 22/24 correct gate decisions.
+This measures threshold behavior only. The same small set informed selection.
+
+Review [eight answers](reports/partD_human_review.md) before opening the
+[automated evaluation](reports/partD_support_assistant.md). Keep ratings separately
+because rerunning evaluation regenerates the blank review form. To compare ratings,
+run `python scripts/partD_human.py` followed by eight space-separated integer scores
+from 1 to 5 in review order. Human evaluation remains pending.
+
+Zero-shot accuracy was 48% with 28% invalid outputs. Few-shot accuracy was
+43% with 2% invalid. Examples improved formatting but increased confusion
+between wrong-item and late-delivery tickets. In 20 synthetic security cases
+the combined detector had 61.54% precision and 80% recall. It missed attacks
+and also blocked ordinary support requests. Do not rely on it as an access
+control mechanism.
+
+During development, requiring exact reproduction from three candidates led
+to 11 refusals on the 16 questions. A second selection step reduced refusals
+to nine but introduced wrong quotes. The final design supplies the top policy
+only. For close paraphrases it checks semantic similarity, numbers and abstention
+phrases before displaying the original text. The 0.80 paraphrase check is
+separate from the 0.30 question threshold. Such checks cannot guarantee relevance.
+The golden set was used in development, so validate on new questions before release.
+
+The final run refused 12 of 16 golden requests, quoted three reference policies
+and returned one irrelevant partner payout policy. The single-policy design
+simplifies source tracing but did not improve coverage. Qwen's mean accuracy
+score was 2.875/5. These results do not support unattended use.

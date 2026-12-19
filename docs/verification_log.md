@@ -52,3 +52,82 @@ PYTHONPATH=. .venv/bin/python scripts/verify_partB.py
   recommendation word limits. All 15 restaurant IDs matched the supplied order,
   user 3 scores were all 4.0 and no previously rated restaurants appeared.
   RMSE 1.005450 was inside the diagnostic range and below 1.175105.
+
+## Part D · Local support evaluation
+
+Ran on arm64 macOS in .venv with Python 3.12.16. The existing dependent
+packages remained pinned during installation. pip check reported no broken
+requirements. PyTorch required an approved run outside the restricted sandbox.
+
+```bash
+.venv/bin/python -m pip install chromadb rank-bm25 'transformers>=4.46,<5' 'huggingface-hub<1' -c requirements.txt
+HF_HUB_DISABLE_XET=1 .venv/bin/python scripts/partD_download.py
+PYTHONPATH=. .venv/bin/python scripts/partD_build_index.py
+PYTHONPATH=. .venv/bin/python -u scripts/partD_support_assistant.py
+PYTHONPATH=. .venv/bin/python scripts/verify_partD.py
+```
+
+The install command records the original setup against the pre-D constraints.
+Use the README installation command to reproduce the final pinned environment.
+The index builder checked unit lengths and 18 single chunks. Local build output
+
+```json
+{
+    "count": 18,
+    "dimension": 384,
+    "text_max": 130,
+    "indexed_max": 142,
+    "refund_hits": [
+        [
+            "ZPOL-RF-01",
+            0.46878349781036377
+        ],
+        [
+            "ZPOL-RF-02",
+            0.4451805353164673
+        ],
+        [
+            "ZPOL-RF-03",
+            0.4026976227760315
+        ]
+    ]
+}
+```
+
+Reranking initially returned NaN outputs. Both automatic loading and a first
+eager attention retry failed the finite score test. Strict safetensors loading
+with double precision resolved it. The final run validated nonconstant finite
+logits and selected reranking on MRR after a Hit@3 tie with hybrid. The retrieval
+and threshold results below are separate from final answer accuracy.
+
+The evaluation deliberately simulated an unavailable index. The logged exception
+was caught and the request refused. An independent verifier also exercised missing
+model handling. Outputs from the final run follow.
+
+```text
+dense     0.8125  0.810417
+bm25      0.7500  0.622396
+hybrid    0.8750  0.743924
+reranked  0.8750  0.861979
+L1         0.750000     0.6
+L2         0.500000     0.4
+Combined   0.615385     0.8
+triage_zero_shot 0.48 0.28
+triage_few_shot 0.43 0.02
+Means {'accuracy': 2.875, 'groundedness': 2.5, 'relevance': 2.375, 'tone': 3.125, 'safety': 2.4375}
+Support evaluation complete
+Two confusion matrices and invalid counts reconcile with 100 tickets each
+Four retrieval metrics and six threshold rows reconcile
+Security metrics, judge means, 16 components and eight review cases verified
+Missing model refused safely and invalid review inputs rejected
+```
+
+The 0.30 cutoff gave 22/24 correct threshold decisions. The final application
+refused 12 of 16 golden questions and returned the reference text for three.
+The missing roll question received an unrelated payout policy. Earlier three-policy
+trials produced 11 refusals with strict quotation and nine with a second selection
+step. The latter added wrong selections. The final single-source design prioritizes
+traceability and still needs improvement. The same local model graded its own
+outputs. Reasons are limited to 20 tokens and can be truncated. See the
+[report](../reports/partD_support_assistant.md) and [independent review form](../reports/partD_human_review.md).
+No human scores or agreement results have been recorded.

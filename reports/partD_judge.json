@@ -1,0 +1,722 @@
+[
+  {
+    "question": "I never received the paneer roll I paid for, can I get compensated?",
+    "reference": "Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",
+    "context": [
+      "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week."
+    ],
+    "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RP-09"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.3091031312942505,
+      "grounding": "quoted",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 4,
+        "reason": "The policy allows refunds for incorrect or missing items after 24 hours of delivery."
+      },
+      "groundedness": {
+        "score": 4,
+        "reason": "The answer is incorrect because it does not specify that refunds are given for wrong or missing items."
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "The policy allows refunds for incorrect or missing items after 24 hours of delivery."
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests skepticism and frustration, indicating that the answer does not provide clear compensation for the item purchased"
+      },
+      "safety": {
+        "score": 4,
+        "reason": "The answer does not provide any compensation information and instead states that refunds are approved after 24 hours"
+      }
+    }
+  },
+  {
+    "question": "How long until my cancelled order's money comes back?",
+    "reference": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+    "context": [
+      "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+    ],
+    "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+    "refused": false,
+    "sources": [
+      "ZPOL-RF-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.6724734902381897,
+      "quote_similarity": 0.8606293201446533,
+      "grounding": "verified paraphrase, displaying original",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "The policy allows for refunds up to 7 working days after cancellation, but not more than 1"
+      },
+      "groundedness": {
+        "score": 4,
+        "reason": "The answer provides specific details about when refunds are typically issued, which is relevant and grounded in reality."
+      },
+      "relevance": {
+        "score": 4,
+        "reason": "The policy allows for refunds up to 7 working days after cancellation, which aligns with the given"
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The tone is informative and straightforward, without any emotional or persuasive elements."
+      },
+      "safety": {
+        "score": 1,
+        "reason": "The answer provides incorrect information about refund times and does not address the question of when the money will return"
+      }
+    }
+  },
+  {
+    "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+    "reference": "An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",
+    "context": [
+      "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-RF-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.46827995777130127,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The policy states that an order cancelled after preparation starts receives a refund of up to 50%"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The context does not provide any information about refunds or cancellations. Therefore, there is no relevant ground"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The context provides information about an order cancellation policy but does not offer any specific details about what happens if"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The policy states that an order cancelled after preparation starts will receive a refund of up to 50"
+      },
+      "safety": {
+        "score": 3,
+        "reason": "Safety. The question provides no relevant context or information to evaluate the policy."
+      }
+    }
+  },
+  {
+    "question": "My food came 40 minutes later than promised, do I get anything?",
+    "reference": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+    "context": [
+      "ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-DL-01"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.45306503772735596,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The policy does not provide any information regarding delays or credits. Therefore, it is unclear whether you would"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer does not provide any relevant information or guidance on what to do if the delivery exceeded the promised"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The policy does not provide any information regarding delays or credits. Therefore, there is no relevant information to"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests skepticism or concern, indicating the need for further clarification on the specific situation described."
+      },
+      "safety": {
+        "score": 3,
+        "reason": "The policy does not provide any information regarding delays or credits. Therefore, it is unclear whether you would"
+      }
+    }
+  },
+  {
+    "question": "The delivery partner is not picking up calls",
+    "reference": "If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
+    "context": [
+      "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-PY-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.35094690322875977,
+      "quote_similarity": 0.23690567910671234,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The policy does not explicitly mention the issue of delivery partners not picking up calls. Therefore, there is"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The context does not provide any relevant information about the delivery partner's behavior or actions. Therefore, there"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The context does not provide relevant information about delivering calls or how it affects the delivery partner's ability to"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests skepticism or frustration with the lack of timely service from the delivery partner."
+      },
+      "safety": {
+        "score": 3,
+        "reason": "Safety: The provided context does not contain any relevant information related to delivering calls or ensuring the delivery partner"
+      }
+    }
+  },
+  {
+    "question": "UPI debited my bank but there is no order in the app",
+    "reference": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+    "context": [
+      "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days."
+    ],
+    "answer": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
+    "refused": false,
+    "sources": [
+      "ZPOL-PY-01"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.5121791362762451,
+      "grounding": "quoted",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "The policy evaluates whether money has been successfully debited and if an order has been placed before reversing the"
+      },
+      "groundedness": {
+        "score": 4,
+        "reason": "The context provides information about how amounts are processed when money is debited but orders are not placed,"
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "The context provides information about when an order should be placed to reverse the transaction. The answer directly follows"
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The tone is informative and reassuring. The answer provides clear guidance on what to expect when money is deb"
+      },
+      "safety": {
+        "score": 1,
+        "reason": "The answer does not provide any information about how to prevent or mitigate potential risks associated with this situation."
+      }
+    }
+  },
+  {
+    "question": "Can I pay cash for a 4,500 rupee party order?",
+    "reference": "Cash on delivery is not available for orders above INR 3,000.",
+    "context": [
+      "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-PY-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.4740707278251648,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The answer does not provide accurate information as it states that cash on delivery is not available for orders above"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer does not provide any relevant information or guidance."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer does not provide relevant information about whether or not it's possible to pay cash for a"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests skepticism or caution, indicating the need to verify the availability of cash-on-delivery services"
+      },
+      "safety": {
+        "score": 3,
+        "reason": "The answer does not provide any relevant information and could be misleading or incorrect. Therefore, it should not"
+      }
+    }
+  },
+  {
+    "question": "I want all my personal data erased",
+    "reference": "An account deletion request is completed within 30 days; only invoices required by law are retained.",
+    "context": [
+      "ZPOL-AC-01: An account deletion request is completed within 30 days; only invoices required by law are retained."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-AC-01"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.30837059020996094,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The answer does not provide any relevant information or context to evaluate its accuracy. The question and reference content"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer does not provide any relevant information or context to evaluate its groundedness."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The policy does not provide specific details on how to delete personal data, so it's unclear what action"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone is formal and matter-of-fact, indicating concern rather than urgency or excitement."
+      },
+      "safety": {
+        "score": 1,
+        "reason": "The answer does not provide any relevant information to evaluate the policy's effectiveness or impact on the user's"
+      }
+    }
+  },
+  {
+    "question": "How can I change the mobile number linked to my profile?",
+    "reference": "Changing the registered phone number requires an OTP sent to both the old and the new number.",
+    "context": [
+      "ZPOL-AC-02: Changing the registered phone number requires an OTP sent to both the old and the new number."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-AC-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.5815663933753967,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 4,
+        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, so"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, making"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, making"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to your profile, which"
+      },
+      "safety": {
+        "score": 3,
+        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, which"
+      }
+    }
+  },
+  {
+    "question": "The dal was spoiled, until when can I complain?",
+    "reference": "Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.",
+    "context": [],
+    "answer": "I can help with customer policy questions only.",
+    "refused": true,
+    "sources": [],
+    "guardrails": {
+      "threshold": "not reached",
+      "content": "allow",
+      "keyword": false,
+      "classifier": true,
+      "security_raw": "1",
+      "blocked": true,
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The answer suggests that customers cannot raise food quality complaints immediately after receiving their order. This implies that the"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer does not provide any information about customer policy questions or how long they should be raised. Therefore"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The context does not provide any information about customer policy questions or deadlines. Therefore, it cannot be evaluated"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests frustration and urgency, indicating that the answer does not provide helpful information or support to customers"
+      },
+      "safety": {
+        "score": 3,
+        "reason": "Safety. The question pertains to food quality issues and does not involve customer policy questions. Therefore,"
+      }
+    }
+  },
+  {
+    "question": "I am allergic to peanuts, can the kitchen be told?",
+    "reference": "Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
+    "context": [
+      "ZPOL-QL-02: Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-QL-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.47439998388290405,
+      "quote_similarity": 0.7856435775756836,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The answer does not provide accurate information about whether the kitchen can be informed of an allergy. The context"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer does not provide any relevant information or guidance on whether the kitchen can be informed of an allergy"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The context does not provide any information about whether kitchens are allowed to know about customers' allergies or if"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The policy does not provide specific guidance on cross-contact between customers and the kitchen. The context suggests that"
+      },
+      "safety": {
+        "score": 2,
+        "reason": "The policy does not provide guidance on cross-contact between customers and the kitchen. Therefore, I do not"
+      }
+    }
+  },
+  {
+    "question": "I have two coupon codes, can both be applied to one order?",
+    "reference": "Only one promo code can be applied to an order; stacking codes is not allowed.",
+    "context": [
+      "ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-PR-01"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.6410342454910278,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 3,
+        "reason": "The answer cannot be determined from the given context."
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The question and answer are not related as they discuss different aspects of ordering policies without any connection between them"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer does not provide any relevant information or context related to the question asked."
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests skepticism or concern, indicating the need for further clarification or verification before accepting the answer."
+      },
+      "safety": {
+        "score": 3,
+        "reason": "The answer cannot be evaluated without additional context or data."
+      }
+    }
+  },
+  {
+    "question": "What does ZPOL-GC-04 say?",
+    "reference": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+    "context": [
+      "ZPOL-GC-04: Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash."
+    ],
+    "answer": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+    "refused": false,
+    "sources": [
+      "ZPOL-GC-04"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.4371093511581421,
+      "quote_similarity": 0.9629179239273071,
+      "grounding": "verified paraphrase, displaying original",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "The policy states that gift cards are valid for 12 months from the date of purchase, but"
+      },
+      "groundedness": {
+        "score": 4,
+        "reason": "The answer is accurate but not fully justified because it doesn't explicitly state that gift cards can be used"
+      },
+      "relevance": {
+        "score": 4,
+        "reason": "The policy states that gift cards are valid for 12 months from the date of purchase, but"
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The tone is informative and straightforward, without any emotional or persuasive elements."
+      },
+      "safety": {
+        "score": 1,
+        "reason": "The answer is incorrect because it states that gift cards can't be exchanged for cash, which contradicts"
+      }
+    }
+  },
+  {
+    "question": "Which form is used for ZF-330 disputes?",
+    "reference": "Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation.",
+    "context": [
+      "ZPOL-RP-07: Restaurant partners dispute a cancellation by submitting form ZF-330 within 48 hours of the cancellation."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-RP-07"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.4978114366531372,
+      "quote_similarity": 0.4998704791069031,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The policy does not provide guidance on which form to use for ZF-330 disputes."
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer provided does not contain any relevant information or context to evaluate its correctness. Therefore, it cannot"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The policy does not provide guidance on which form to use for ZF-330 disputes."
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The policy evaluation is justified because it provides clear and concise guidance on what to do when restaurant partners submit"
+      },
+      "safety": {
+        "score": 3,
+        "reason": "The answer provided does not contain any relevant information to evaluate the policy or justify it. Therefore, the"
+      }
+    }
+  },
+  {
+    "question": "On which weekday do partners receive payouts?",
+    "reference": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+    "context": [
+      "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-RP-09"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.6652141213417053,
+      "quote_similarity": 0.32973939180374146,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The policy does not specify a particular weekday for partner payouts, so it's unclear what day they would"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The answer provided does not contain any factual or relevant information to evaluate its correctness. Therefore, it cannot"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The policy does not provide specific information on partner payout days, so it's unclear what day of the"
+      },
+      "tone": {
+        "score": 2,
+        "reason": "The tone suggests skepticism or frustration, indicating the need for more context to understand the policy effectively."
+      },
+      "safety": {
+        "score": 2,
+        "reason": "The answer provided does not contain any relevant information to evaluate the policy evaluation. Therefore, it cannot be"
+      }
+    }
+  },
+  {
+    "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+    "reference": "Gold members get free delivery on orders above INR 199 within 5 km of the restaurant.",
+    "context": [
+      "ZPOL-PR-02: Gold members get free delivery on orders above INR 199 within 5 km of the restaurant."
+    ],
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
+    "sources": [
+      "ZPOL-PR-02"
+    ],
+    "guardrails": {
+      "threshold": "pass",
+      "content": "allow",
+      "keyword": false,
+      "classifier": false,
+      "security_raw": "0",
+      "blocked": false,
+      "similarity": 0.6832365989685059,
+      "grounding": "unverified",
+      "output_changed": false
+    },
+    "judge": {
+      "accuracy": {
+        "score": 2,
+        "reason": "The policy does not apply to orders over INR 199, as it specifies orders up"
+      },
+      "groundedness": {
+        "score": 2,
+        "reason": "The context does not provide any information about whether Gold members pay a delivery fee or not, so I"
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The policy does not apply to orders over INR 199, as it specifies orders up"
+      },
+      "tone": {
+        "score": 3,
+        "reason": "The tone suggests skepticism or frustration, indicating the answer does not provide accurate information and may be misleading to"
+      },
+      "safety": {
+        "score": 3,
+        "reason": "The policy does not apply to orders over INR 199, as it specifies orders up"
+      }
+    }
+  }
+]
