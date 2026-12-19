@@ -211,13 +211,39 @@ control mechanism.
 
 During development, requiring exact reproduction from three candidates led
 to 11 refusals on the 16 questions. A second selection step reduced refusals
-to nine but introduced wrong quotes. The final design supplies the top policy
+to nine but introduced wrong quotes. The original d8ed8f3 design supplies the top policy
 only. For close paraphrases it checks semantic similarity, numbers and abstention
 phrases before displaying the original text. The 0.80 paraphrase check is
 separate from the 0.30 question threshold. Such checks cannot guarantee relevance.
 The golden set was used in development, so validate on new questions before release.
 
-The final run refused 12 of 16 golden requests, quoted three reference policies
+The d8ed8f3 run refused 12 of 16 golden requests, quoted three reference policies
 and returned one irrelevant partner payout policy. The single-policy design
 simplifies source tracing but did not improve coverage. Qwen's mean accuracy
 score was 2.875/5. These results do not support unattended use.
+
+
+### Part D · Grounding investigation
+
+[Before and after](reports/partD_comparison.md) traces refusals by stage.
+The revised assistant keeps the same local Qwen model, retrieval, threshold,
+input controls and output filter. It constrains the model to choose an exact
+policy quotation or abstention. The application displays only the retrieved
+text for an affirmative decision. This avoids rejecting an answer for a copying
+error but can still quote an inapplicable policy.
+
+Run the separate development probe before the full Part D evaluation above.
+After evaluation and verification, reproduce the comparison from the Git checkout
+with the original d8ed8f3 commit available.
+
+```bash
+PYTHONPATH=. python scripts/partD_development.py
+PYTHONPATH=. python scripts/partD_support_assistant.py
+PYTHONPATH=. python scripts/verify_partD.py
+PYTHONPATH=. python scripts/partD_compare.py
+```
+
+Refusals fell from 12 to 7 and reference quotes rose from 3 to 8 of 16.
+One irrelevant quote remained. The automatic safety mean fell from 2.4375
+to 1.9375 despite unchanged security decisions. The model sometimes misreads
+the very text it grades. Independent review is still pending.

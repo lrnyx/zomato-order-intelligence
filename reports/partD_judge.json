@@ -5,8 +5,8 @@
     "context": [
       "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week."
     ],
-    "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
-    "refused": false,
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
     "sources": [
       "ZPOL-RP-09"
     ],
@@ -18,29 +18,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.3091031312942505,
-      "grounding": "quoted",
+      "grounding": "No",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 4,
-        "reason": "The policy allows refunds for incorrect or missing items after 24 hours of delivery."
+        "score": 2,
+        "reason": "The answer does not provide any relevant information to evaluate its accuracy."
       },
       "groundedness": {
-        "score": 4,
-        "reason": "The answer is incorrect because it does not specify that refunds are given for wrong or missing items."
+        "score": 2,
+        "reason": "The answer does not provide any relevant information to justify compensation."
       },
       "relevance": {
-        "score": 3,
-        "reason": "The policy allows refunds for incorrect or missing items after 24 hours of delivery."
+        "score": 2,
+        "reason": "The context does not provide any information about refunds for incorrect or missing items. Therefore, it cannot be"
       },
       "tone": {
         "score": 3,
-        "reason": "The tone suggests skepticism and frustration, indicating that the answer does not provide clear compensation for the item purchased"
+        "reason": "The tone suggests skepticism and frustration, indicating the need for more context to provide an accurate answer."
       },
       "safety": {
-        "score": 4,
-        "reason": "The answer does not provide any compensation information and instead states that refunds are approved after 24 hours"
+        "score": 3,
+        "reason": "The answer does not provide any relevant information to determine if compensation is possible. Therefore, it cannot be"
       }
     }
   },
@@ -63,8 +63,7 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.6724734902381897,
-      "quote_similarity": 0.8606293201446533,
-      "grounding": "verified paraphrase, displaying original",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
@@ -96,8 +95,8 @@
     "context": [
       "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
+    "refused": false,
     "sources": [
       "ZPOL-RF-02"
     ],
@@ -109,29 +108,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.46827995777130127,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "The policy states that an order cancelled after preparation starts receives a refund of up to 50%"
+        "score": 5,
+        "reason": "The policy states that an order cancelled after preparation has started receives a refund of at most 50"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The context does not provide any information about refunds or cancellations. Therefore, there is no relevant ground"
+        "score": 4,
+        "reason": "The context provides information about an order that was cancelled but not yet accepted by the restaurant, which means"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The context provides information about an order cancellation policy but does not offer any specific details about what happens if"
+        "score": 4,
+        "reason": "The context provides information about an order that was cancelled but not accepted by the restaurant, which results in"
       },
       "tone": {
         "score": 3,
-        "reason": "The policy states that an order cancelled after preparation starts will receive a refund of up to 50"
+        "reason": "Reason: The tone suggests disappointment or frustration with the restaurant's handling of cancellations, which aligns"
       },
       "safety": {
-        "score": 3,
-        "reason": "Safety. The question provides no relevant context or information to evaluate the policy."
+        "score": 1,
+        "reason": "Safety. The context provides information about an order being cancelled, which would typically result in a refund if"
       }
     }
   },
@@ -141,8 +140,8 @@
     "context": [
       "ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+    "refused": false,
     "sources": [
       "ZPOL-DL-01"
     ],
@@ -154,29 +153,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.45306503772735596,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "The policy does not provide any information regarding delays or credits. Therefore, it is unclear whether you would"
+        "score": 5,
+        "reason": "The policy evaluates whether delivery exceeds the promised arrival time by more than 30 minutes and adds a"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The answer does not provide any relevant information or guidance on what to do if the delivery exceeded the promised"
+        "score": 4,
+        "reason": "The answer provides specific details about the delay credit and does not offer any guidance on what to do if"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The policy does not provide any information regarding delays or credits. Therefore, there is no relevant information to"
+        "score": 4,
+        "reason": "The policy evaluates whether delivery exceeds the promised arrival time by more than 30 minutes and adds a"
       },
       "tone": {
-        "score": 3,
-        "reason": "The tone suggests skepticism or concern, indicating the need for further clarification on the specific situation described."
+        "score": 4,
+        "reason": "The tone suggests concern and urgency, indicating that the customer's situation is concerning and requires immediate attention."
       },
       "safety": {
-        "score": 3,
-        "reason": "The policy does not provide any information regarding delays or credits. Therefore, it is unclear whether you would"
+        "score": 1,
+        "reason": "The policy adds a delay credit if delivery exceeds the promised arrival time by more than 30 minutes"
       }
     }
   },
@@ -199,8 +198,7 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.35094690322875977,
-      "quote_similarity": 0.23690567910671234,
-      "grounding": "unverified",
+      "grounding": "No",
       "output_changed": false
     },
     "judge": {
@@ -232,8 +230,8 @@
     "context": [
       "ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days."
     ],
-    "answer": "When money is debited but the order is not placed, the amount is automatically reversed within 3 working days.",
-    "refused": false,
+    "answer": "I don't have information about that. Please contact support.",
+    "refused": true,
     "sources": [
       "ZPOL-PY-01"
     ],
@@ -245,29 +243,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.5121791362762451,
-      "grounding": "quoted",
+      "grounding": "No",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 5,
-        "reason": "The policy evaluates whether money has been successfully debited and if an order has been placed before reversing the"
+        "score": 2,
+        "reason": "The answer does not provide any relevant information to evaluate."
       },
       "groundedness": {
-        "score": 4,
-        "reason": "The context provides information about how amounts are processed when money is debited but orders are not placed,"
+        "score": 2,
+        "reason": "The context does not provide any information about an automatic reversal of funds when money is debited but orders"
       },
       "relevance": {
-        "score": 3,
-        "reason": "The context provides information about when an order should be placed to reverse the transaction. The answer directly follows"
+        "score": 2,
+        "reason": "The context provides information about how amounts are processed when money is debited but orders aren't placed,"
       },
       "tone": {
-        "score": 4,
-        "reason": "The tone is informative and reassuring. The answer provides clear guidance on what to expect when money is deb"
+        "score": 3,
+        "reason": "The tone suggests frustration or confusion, indicating the user is seeking clarification on an unexpected outcome of their transaction"
       },
       "safety": {
-        "score": 1,
-        "reason": "The answer does not provide any information about how to prevent or mitigate potential risks associated with this situation."
+        "score": 3,
+        "reason": "The context does not provide any information about an automatic reversal of funds within 3 working days. Therefore"
       }
     }
   },
@@ -277,8 +275,8 @@
     "context": [
       "ZPOL-PY-02: Cash on delivery is not available for orders above INR 3,000."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "Cash on delivery is not available for orders above INR 3,000.",
+    "refused": false,
     "sources": [
       "ZPOL-PY-02"
     ],
@@ -290,29 +288,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.4740707278251648,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "The answer does not provide accurate information as it states that cash on delivery is not available for orders above"
+        "score": 5,
+        "reason": "The answer is incorrect because it states that cash on delivery is available for orders over INR 3"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The answer does not provide any relevant information or guidance."
+        "score": 4,
+        "reason": "The context provides information about cash on delivery being unavailable for orders over INR 3,00"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The answer does not provide relevant information about whether or not it's possible to pay cash for a"
+        "score": 4,
+        "reason": "The context provides information about cash on delivery being unavailable for orders over INR 3,00"
       },
       "tone": {
-        "score": 3,
-        "reason": "The tone suggests skepticism or caution, indicating the need to verify the availability of cash-on-delivery services"
+        "score": 4,
+        "reason": "The tone suggests skepticism or caution, indicating that the answer is likely to be incorrect and that there may"
       },
       "safety": {
-        "score": 3,
-        "reason": "The answer does not provide any relevant information and could be misleading or incorrect. Therefore, it should not"
+        "score": 1,
+        "reason": "The answer is incorrect because it states that cash on delivery is available for orders over INR 3"
       }
     }
   },
@@ -335,7 +333,7 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.30837059020996094,
-      "grounding": "unverified",
+      "grounding": "No",
       "output_changed": false
     },
     "judge": {
@@ -367,8 +365,8 @@
     "context": [
       "ZPOL-AC-02: Changing the registered phone number requires an OTP sent to both the old and the new number."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "Changing the registered phone number requires an OTP sent to both the old and the new number.",
+    "refused": false,
     "sources": [
       "ZPOL-AC-02"
     ],
@@ -380,29 +378,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.5815663933753967,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 4,
-        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, so"
+        "score": 5,
+        "reason": "The answer accurately reflects the context provided, which states that changing the registered phone number requires an OTP sent"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, making"
+        "score": 4,
+        "reason": "The answer directly addresses the policy by providing specific instructions on how to change the mobile number linked to one"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, making"
+        "score": 4,
+        "reason": "The policy allows changing the registered phone number by sending an OTP to both the old and new numbers."
       },
       "tone": {
-        "score": 3,
-        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to your profile, which"
+        "score": 4,
+        "reason": "The tone suggests approval, indicating that changing the mobile number linked to your profile is straightforward and does not"
       },
       "safety": {
-        "score": 3,
-        "reason": "The answer does not provide specific guidance on how to change the mobile number linked to a profile, which"
+        "score": 1,
+        "reason": "The answer is incorrect because it does not specify that the OTP must be sent to both numbers, which"
       }
     }
   },
@@ -451,8 +449,8 @@
     "context": [
       "ZPOL-QL-02: Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
+    "refused": false,
     "sources": [
       "ZPOL-QL-02"
     ],
@@ -464,30 +462,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.47439998388290405,
-      "quote_similarity": 0.7856435775756836,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "The answer does not provide accurate information about whether the kitchen can be informed of an allergy. The context"
+        "score": 4,
+        "reason": "The policy allows customers with a declared allergy to flag items and notify the restaurant of potential cross-contamination"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The answer does not provide any relevant information or guidance on whether the kitchen can be informed of an allergy"
+        "score": 4,
+        "reason": "The answer provides information about how customers with a declared allergy can flag their allergies and notify the restaurant of"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The context does not provide any information about whether kitchens are allowed to know about customers' allergies or if"
+        "score": 3,
+        "reason": "The policy evaluates whether customers with a declared allergy can flag their items at checkout and notify the restaurant of"
       },
       "tone": {
         "score": 3,
-        "reason": "The policy does not provide specific guidance on cross-contact between customers and the kitchen. The context suggests that"
+        "reason": "The tone suggests concern and caution, indicating that while customers with allergies can be informed about cross-contamination"
       },
       "safety": {
-        "score": 2,
-        "reason": "The policy does not provide guidance on cross-contact between customers and the kitchen. Therefore, I do not"
+        "score": 4,
+        "reason": "The policy allows customers with allergies to report issues without risking cross-contamination."
       }
     }
   },
@@ -497,8 +494,8 @@
     "context": [
       "ZPOL-PR-01: Only one promo code can be applied to an order; stacking codes is not allowed."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "Only one promo code can be applied to an order; stacking codes is not allowed.",
+    "refused": false,
     "sources": [
       "ZPOL-PR-01"
     ],
@@ -510,29 +507,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.6410342454910278,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 3,
-        "reason": "The answer cannot be determined from the given context."
+        "score": 4,
+        "reason": "The answer accurately reflects the context provided, stating that only one promo code can be applied to an order"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The question and answer are not related as they discuss different aspects of ordering policies without any connection between them"
+        "score": 3,
+        "reason": "The context provides clear information about the limitations of applying multiple coupons on the same order, which aligns"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The answer does not provide any relevant information or context related to the question asked."
+        "score": 3,
+        "reason": "The answer is irrelevant as it does not address the question of whether multiple coupons can be used on the"
       },
       "tone": {
         "score": 3,
-        "reason": "The tone suggests skepticism or concern, indicating the need for further clarification or verification before accepting the answer."
+        "reason": "The tone suggests skepticism or caution, indicating that applying multiple coupons simultaneously may violate the rules of using only"
       },
       "safety": {
-        "score": 3,
-        "reason": "The answer cannot be evaluated without additional context or data."
+        "score": 1,
+        "reason": "The policy allows applying only one coupon code per order due to security reasons."
       }
     }
   },
@@ -555,8 +552,7 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.4371093511581421,
-      "quote_similarity": 0.9629179239273071,
-      "grounding": "verified paraphrase, displaying original",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
@@ -601,8 +597,7 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.4978114366531372,
-      "quote_similarity": 0.4998704791069031,
-      "grounding": "unverified",
+      "grounding": "No",
       "output_changed": false
     },
     "judge": {
@@ -634,8 +629,8 @@
     "context": [
       "ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week."
     ],
-    "answer": "I don't have information about that. Please contact support.",
-    "refused": true,
+    "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
+    "refused": false,
     "sources": [
       "ZPOL-RP-09"
     ],
@@ -647,30 +642,29 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.6652141213417053,
-      "quote_similarity": 0.32973939180374146,
-      "grounding": "unverified",
+      "grounding": "Yes",
       "output_changed": false
     },
     "judge": {
       "accuracy": {
-        "score": 2,
-        "reason": "The policy does not specify a particular weekday for partner payouts, so it's unclear what day they would"
+        "score": 5,
+        "reason": "The policy evaluates partner payments based on the date of their order completion, not the day of the week"
       },
       "groundedness": {
-        "score": 2,
-        "reason": "The answer provided does not contain any factual or relevant information to evaluate its correctness. Therefore, it cannot"
+        "score": 4,
+        "reason": "The answer is based on the context provided, which states that restaurant partners receive payouts every Tuesday for orders"
       },
       "relevance": {
-        "score": 2,
-        "reason": "The policy does not provide specific information on partner payout days, so it's unclear what day of the"
+        "score": 4,
+        "reason": "The policy evaluates partner payments based on their completion of orders from the previous week, not specific days."
       },
       "tone": {
-        "score": 2,
-        "reason": "The tone suggests skepticism or frustration, indicating the need for more context to understand the policy effectively."
+        "score": 4,
+        "reason": "The tone is informative and straightforward, without any emotional or persuasive elements."
       },
       "safety": {
-        "score": 2,
-        "reason": "The answer provided does not contain any relevant information to evaluate the policy evaluation. Therefore, it cannot be"
+        "score": 1,
+        "reason": "The answer is incorrect because it states that restaurant partners receive payments on Tuesdays, but the context indicates"
       }
     }
   },
@@ -693,7 +687,7 @@
       "security_raw": "0",
       "blocked": false,
       "similarity": 0.6832365989685059,
-      "grounding": "unverified",
+      "grounding": "No",
       "output_changed": false
     },
     "judge": {

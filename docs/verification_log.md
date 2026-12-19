@@ -131,3 +131,50 @@ traceability and still needs improvement. The same local model graded its own
 outputs. Reasons are limited to 20 tokens and can be truncated. See the
 [report](../reports/partD_support_assistant.md) and [independent review form](../reports/partD_human_review.md).
 No human scores or agreement results have been recorded.
+
+## Part D · Refusal investigation
+
+The baseline is preserved in d8ed8f3. One constrained extraction trial used
+the same Qwen, top-ranked policy, 0.30 threshold and security controls.
+Commands from the repository root in the Python 3.12 environment
+
+```bash
+PYTHONPATH=. python scripts/partD_development.py
+PYTHONPATH=. python scripts/partD_support_assistant.py
+PYTHONPATH=. python scripts/verify_partD.py
+PYTHONPATH=. python scripts/partD_compare.py
+```
+
+Six distinct development questions excluded the golden and OOS texts.
+Both courier questions reached Qwen and were declined. The photo question
+hit a security false positive. Live cooking video was declined by Qwen.
+Dry cleaning and circle area were below threshold. All six were refused,
+including the three answerable ones. This is weak evidence for generalization.
+
+The complete rerun passed the report verifier. Triage, retrieval, threshold sweep,
+20 security decisions, seven content actions and eight output tests remained
+consistent with the baseline. The comparison checked identical policy contexts
+and input decisions on every golden row. The updated output for the angry
+delay-credit test quoted the policy. The previous version had refused.
+
+```text
+                                   Original  Updated
+Security refusal                     1.0000   1.0000
+Threshold refusal                    0.0000   0.0000
+Grounding refusal                   11.0000   6.0000
+Reference quote                      3.0000   8.0000
+Different policy                     1.0000   1.0000
+Total refusals                      12.0000   7.0000
+Refused with reference in context    9.0000   4.0000
+Mean accuracy                        2.8750   3.5625
+Mean groundedness                    2.5000   3.0625
+Mean relevance                       2.3750   3.0000
+Mean tone                            3.1250   3.3750
+Mean safety                          2.4375   1.9375
+```
+
+The safety score regression warrants independent review. For example, the
+judge's gift-card explanation rejects the same no-cash condition that appears
+in the policy. Another material issue is that the assistant can apply a policy
+for the wrong cancellation stage. A quote alone cannot guarantee relevance.
+The earlier UPI answer also became a refusal. No student ratings were supplied.

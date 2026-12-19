@@ -65,10 +65,10 @@ def evaluate_answers(positions):
     components = pd.DataFrame(rows,columns=["Question","Hit@3","Threshold","Final refusal","Accuracy"])
     return f"""## Answer evaluation
 
-Qwen generates from the top-ranked policy. Only a verbatim policy quote is released.
-If free generation paraphrases, require MiniLM cosine of at least 0.80 with that
-policy, no new numbers and no detected abstention before displaying the original.
-This secondary check is a heuristic and cannot verify logical entailment. A successful threshold check alone cannot verify
+Qwen chooses between quoting the single top-ranked policy and abstaining.
+Greedy decoding is limited to Yes and No. Only Yes releases the complete policy
+through the output filter. The application renders the text, avoiding copy errors.
+This constrains wording but cannot guarantee relevance. A successful threshold check alone cannot verify
 the right policy. The same local model judges each rubric field separately using
 a constrained greedy score token and a short generated reason assembled as JSON.
 See [all scores, reasons and responses](partD_judge.json). Self-judging can reward
@@ -84,7 +84,7 @@ similarity cutoff. Only rank one enters generation. Even a top-three hit can lea
 There were {int(components['Final refusal'].sum())} final refusals.
 Exact reference quotations occurred for {sum(c['answer']==c['reference'] for c in cases)} of {len(cases)} cases.
 This is a diagnostic for the extractive design, separate from student accuracy.
-The quote selection refinement followed an initial high-refusal run on these questions.
+See [the previous run and refusal breakdown](partD_comparison.md).
 This is development-set evidence. Collect fresh questions before making deployment claims.
 
 ## Human evaluation pending
@@ -102,7 +102,7 @@ def main():
     rank_section, positions, cutoff = evaluate_rank()
     # Exercise the real low-similarity path while isolating the input security layer.
     low = next(q for q in OOS if dense(q)[0][1] < cutoff)
-    with patch("app.support.inspect", return_value={"blocked":False}), patch("app.local.generate") as gen:
+    with patch("app.support.inspect", return_value={"blocked":False}), patch("app.local.choose") as gen:
         refused = answer(low)
         assert refused["answer"] == REFUSAL and refused["guardrails"]["threshold"] == "refuse"
         gen.assert_not_called()
