@@ -44,7 +44,7 @@ def evaluate_rank():
         refused = int(sum(outside < t))
         sweep.append([t, passed/16, refused/8, (passed+refused)/24])
     cutoff = max(sweep, key=lambda r: (r[3], -r[0]))[0]
-    config = dict(retriever=best, threshold=cutoff, context_size=3, rrf_k=60,
+    config = dict(retriever=best, threshold=cutoff, context_size=1, rrf_k=60,
                   candidates=10, cross_encoder_fallback=failed, encoder="all-MiniLM-L6-v2", distance="cosine")
     (ROOT/"config/support.json").write_text(json.dumps(config, indent=2)+"\n")
     print(ranks.to_string(), summary, sweep, config, sep="\n", flush=True)

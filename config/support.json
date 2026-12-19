@@ -1,7 +1,7 @@
 {
   "retriever": "reranked",
   "threshold": 0.3,
-  "context_size": 3,
+  "context_size": 1,
   "rrf_k": 60,
   "candidates": 10,
   "cross_encoder_fallback": false,
