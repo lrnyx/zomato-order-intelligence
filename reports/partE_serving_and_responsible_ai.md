@@ -51,26 +51,53 @@ lifespan runs. It verifies:
   no broken requirements.
 - `.gitignore` excludes `__pycache__/`, virtual environments, `.chroma/`,
   `.local_models/` and `logs/`.
-- `.dockerignore` excludes `.git`, `.venv`, `.chroma`, `.local_models`, logs
-  and caches.
+- `.dockerignore` excludes `.git`, `.venv`, `.chroma`, `.local_models`, logs,
+  caches and `docker-compose.yml`.
 - `Dockerfile` starts from `python:3.12-slim`, sets `WORKDIR /app`, copies and
   installs `requirements.txt` before copying the code, installs CPU-only
   PyTorch (`--index-url https://download.pytorch.org/whl/cpu`), and starts
   Uvicorn with host `0.0.0.0` and port `8000`.
 
 Docker is installed and working on the development MacBook Air (Apple Silicon,
-arm64). The image was built with
-`docker build -t zomato-order-intelligence:latest .` and run with
-`docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence:latest`.
-`docker ps` showed the container running, `GET /health` returned
-`{"status":"ok"}`, and `GET /info` returned HTTP 200. Docker logs showed
-application startup complete, Uvicorn on port 8000, and HTTP 200 for both
-requests. Only `/health` and `/info` were tested inside the container; the
-prediction and support endpoints were not tested inside Docker. Inside a
-container, `/support/ask` may return the refusal string with `refused: true`
-because the Chroma store and local model downloads are gitignored and absent
-from the build context; this is the existing fail-safe behaviour of
-`app/support.py`.
+arm64). The repository includes `docker-compose.yml`, which builds the image
+and runs the API on port 8000 with relative bind mounts: `.local_models/`
+read-only at `/app/.local_models` and `.chroma/` read-write at `/app/.chroma`.
+The image itself keeps these large local assets out, and no cloud model API is
+used.
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose down
+```
+
+Verified on 20 December 2026:
+
+- `docker compose up -d --build` rebuilt the image from current project files,
+  recreated container `zomato-api` on `0.0.0.0:8000->8000/tcp`, and the
+  Compose health check reported `healthy`.
+- `GET /`, `GET /health` (`{"status":"ok"}`) and `GET /info` returned HTTP 200.
+- `POST /predict/eta` returned HTTP 200 with
+  `eta_minutes` `49.69748809696286` and model version
+  `eta-lasso-alpha-0.01-v1`.
+- `POST /predict/cancel-risk` returned HTTP 200 with `cancel_probability`
+  `0.019117704566330336`, `flag` `0`, `threshold` `0.1` and model version
+  `cancel-logistic-threshold-0.10-v1`.
+- `POST /support/ask` for a delayed-delivery question returned HTTP 200 with
+  `refused: false`, source `ZPOL-DL-01` and the retrieved delay-credit policy
+  text. A refund question returned source `ZPOL-RF-02` with `refused: false`.
+- An invalid ETA payload and a missing-field cancel-risk request each returned
+  HTTP 422. An injection question returned HTTP 200 with `refused: true` and
+  `blocked: true`. The container stayed healthy after all requests.
+
+Limitations: without the bind mounts, `/support/ask` returns the refusal string
+with `refused: true` because `.chroma/` and `.local_models/` are absent from
+the image. On a different machine, the models must be downloaded and the index
+rebuilt before startup. The Part D accuracy and safety limitations still apply
+inside Docker. A read-only `.chroma/` mount was tested and failed because
+Chroma opens its SQLite store in write mode, so `.chroma/` is mounted
+read-write. The final endpoint tests ran on the image rebuilt from current
+files. Full command output is in `docs/verification_log.md`.
 
 ## Release gates
 
@@ -346,10 +373,12 @@ an additional assumption not included in the Part B prices.
 was made on **4 calendar days** (15, 17, 19 and 20 December 2026), so it does
 **not** meet the requirement of at least 8 different calendar days between 1
 and 20 December 2026. This shortfall is documented honestly. No commit dates
-were fabricated or backdated. All Part E work is committed on `main`.
+were fabricated or backdated. All earlier Part E work is committed on `main`;
+the Docker Compose follow-up awaits review before commit.
 
 `README.md` contains the project description, layout, exact reproduction
 commands in execution order with expected one-line outputs, free-path choices
 (local Qwen model, all-MiniLM embeddings, MS MARCO cross-encoder, ChromaDB,
-Docker image built and health-checked locally, CPU-only PyTorch in Docker)
+Docker Compose deployment with bind-mounted local models and Chroma index,
+CPU-only PyTorch in Docker)
 and instructions to run the API.

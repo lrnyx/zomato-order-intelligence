@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    image: zomato-order-intelligence:latest
+    container_name: zomato-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Keep local model weights and the Chroma index on the host.
+      # Relative paths work from any clone location and contain no secrets.
+      - ./.local_models:/app/.local_models:ro
+      - ./.chroma:/app/.chroma
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s

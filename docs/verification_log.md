@@ -444,10 +444,11 @@ Missing model refused safely and invalid review inputs rejected
 ```
 ### Docker build and container verification (2026-12-20)
 
-Docker version 29.10.2 was installed and running on the MacBook Air (Apple Silicon, arm64). The image build and container health checks succeeded:
+Docker version 29.10.2 was installed and running on the MacBook Air (Apple Silicon, arm64). The image was built with `docker build -t zomato-order-intelligence:latest .`.
+
+A first container (without mounts) verified the image and two endpoints:
 
 ```bash
-docker build -t zomato-order-intelligence:latest .
 docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence:latest
 docker ps
 curl http://localhost:8000/health
@@ -458,10 +459,46 @@ curl http://localhost:8000/info
 docker ps: zomato-api running, 0.0.0.0:8000->8000/tcp
 GET /health -> 200 {"status":"ok"}
 GET /info -> 200 (ETA model eta-lasso-alpha-0.01-v1, cancellation model cancel-logistic-threshold-0.10-v1 threshold 0.1, support model support-qwen2.5-0.5b-extractive-v1)
-docker logs: Application startup complete; Uvicorn running on http://0.0.0.0:8000; GET /health 200 OK; GET /info 200 OK
 ```
 
-Only `GET /health` and `GET /info` were tested inside the Docker container. `/predict/eta`, `/predict/cancel-risk` and `/support/ask` were not tested inside Docker. `/support/ask` inside a container may return the refusal string with `refused: true` because `.chroma/` and `.local_models/` are excluded by `.dockerignore` and are not in the build context.
+Inside that container, `/predict/eta` returned HTTP 200 with `eta_minutes` `49.69748809696286`, and `/predict/cancel-risk` returned HTTP 200 with `cancel_probability` `0.019117704566330336`, `flag` `0`, `threshold` `0.1`. `/support/ask` returned the refusal with `refused: true` and `error: unavailable` because `/app/.local_models` and `/app/.chroma` were absent. The Docker logs showed the model-loading exception.
+
+`docker-compose.yml` was added with relative bind mounts: `.local_models` read-only at `/app/.local_models` and `.chroma` read-write at `/app/.chroma`. The unmodified image was tested first in a temporary container on port 8001. The old container was then stopped, renamed as a backup, and a new Compose container was started. After the full test passed, the backup container was removed. The image was kept.
+
+```bash
+docker compose up -d
+docker compose ps
+docker inspect zomato-api --format '{{range .Mounts}}{{.Source}} -> {{.Destination}} rw={{.RW}}{{println}}{{end}}'
+```
+
+```text
+docker compose up -d: network zomato-order-intelligence_default created; container zomato-api created and started
+docker compose ps: zomato-api Up (healthy), 0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+mounts: .chroma -> /app/.chroma rw=true; .local_models -> /app/.local_models rw=false
+docker logs: Application startup complete; Uvicorn running on http://0.0.0.0:8000
+```
+
+The following requests ran against `http://localhost:8000` in the final Compose-managed container:
+
+```text
+GET /                            -> 200 {"message":"Zomato Order Intelligence API","endpoints":["/health","/info","/predict/eta","/predict/cancel-risk","/support/ask"]}
+GET /health                      -> 200 {"status":"ok"}
+GET /info                        -> 200 (same model details as above)
+POST /predict/eta (valid)        -> 200 {"eta_minutes":49.69748809696286,"model_version":"eta-lasso-alpha-0.01-v1"}
+POST /predict/cancel-risk (valid)-> 200 {"cancel_probability":0.019117704566330336,"flag":0,"threshold":0.1,"model_version":"cancel-logistic-threshold-0.10-v1"}
+POST /support/ask delayed        -> 200 refused=false sources=["ZPOL-DL-01"] answer="If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
+POST /support/ask refund         -> 200 refused=false sources=["ZPOL-RF-02"] answer="An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+POST /predict/eta (invalid)      -> 422 (bad timestamp, items=0, negative values, weather=snow, promo_used=2)
+POST /predict/cancel-risk (missing fields) -> 422 (missing order_ts, items, order_value_inr, distance_km, prep_time_min, rider_load, weather, payment_mode, promo_used)
+POST /support/ask injection      -> 200 refused=true answer="I can help with customer policy questions only." guardrails blocked=true keyword=true
+GET /health after tests          -> 200 {"status":"ok"}
+```
+
+The valid payload was `{"restaurant_id":61,"order_ts":"2026-01-22 18:56:00","city":"Hyderabad","items":3,"order_value_inr":566.0,"distance_km":3.63,"prep_time_min":15.9,"rider_load":1.0,"weather":"rain","payment_mode":"card","promo_used":0}`. The support pipeline loaded the local models, retrieved policy documents, and passed the safety checks.
+
+Release audit rebuild: `docker-compose.yml` defines `build: .` and `image: zomato-order-intelligence:latest`, so `docker compose up -d --build` rebuilds the image. The command ran successfully: the `COPY . .` layer was rebuilt, image ID changed from `sha256:38c963c24750...` to `sha256:f16cab7e2090...`, the container was recreated, and its health check reached `healthy`. All nine endpoint tests above were then rerun against the rebuilt container and passed with the same values.
+
+Read-only Chroma test: a temporary container was started with `.chroma:/app/.chroma:ro`. The support request returned the fail-safe refusal with `error: unavailable`; logs showed `chromadb.PersistentClient` failing while opening the SQLite store. Chroma requires write access, so `.chroma/` stays mounted read-write. The temporary container was removed.
 
 The same API was also run locally with Uvicorn:
 
@@ -527,3 +564,5 @@ Results:
 - Docker `GET /health` returned 200 `{"status":"ok"}` and `GET /info` returned 200.
 - `git status --short` showed only the three intentionally local untracked files (`models/eta_model.joblib`, `reports/partB1_model_comparison.csv`, `reports/partB1_regression.md`). They were inspected and kept out of Git because they are earlier, superseded artifacts that conflict with the canonical ETA report and saved pipeline. The original files and their hashes were preserved.
 - After the final push, `git rev-parse HEAD` matched `git rev-parse origin/main`.
+
+Docker follow-up (same day, after the push above): `docker-compose.yml`, `.dockerignore`, `README.md`, `docs/decisions.md`, this log and the Part E report were changed to add bind-mounted local assets and record full endpoint verification. All API endpoints now pass in the Compose-managed container; see the Docker section above. These follow-up changes are uncommitted pending review, and no new push was made.

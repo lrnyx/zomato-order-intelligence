@@ -16,7 +16,7 @@ Build a system that estimates delivery time, predicts cancellation risk, analyse
 | B | ETA regression, cancellation classification and neural-network challenger | Complete |
 | C | Customer segmentation, anomaly detection and recommendations | Complete |
 | D | Support-ticket classification and retrieval-augmented generation | Complete (human review: 2.50/5; not for unattended use) |
-| E | API, packaging, release gates, monitoring, drift, responsible AI | Complete (Docker image built; `/health` and `/info` checked in the container) |
+| E | API, packaging, release gates, monitoring, drift, responsible AI | Complete (Docker deployment verified for all API endpoints with local asset bind mounts) |
 
 ## Repository layout
 
@@ -34,7 +34,7 @@ Build a system that estimates delivery time, predicts cancellation risk, analyse
 | `reports/` | Markdown reports for Parts A to E and saved evaluation evidence |
 | `docs/` | Verification log, model cards and decision records |
 | `experiments/` | Experiment log for Part B Stage 1 |
-| `Dockerfile`, `.dockerignore` | CPU-only API image definition |
+| `Dockerfile`, `.dockerignore`, `docker-compose.yml` | CPU-only API image definition and Compose deployment with local asset bind mounts |
 
 ## Data dictionary
 
@@ -362,26 +362,53 @@ models under `.local_models/`; without the Chroma index or model downloads,
 Docker is installed and working on the development MacBook Air (Apple Silicon,
 arm64). The committed `Dockerfile` uses `python:3.12-slim`, installs pinned
 requirements and CPU-only PyTorch before copying the code, and starts Uvicorn
-on `0.0.0.0:8000`. The image was built and run on 20 December 2026:
+on `0.0.0.0:8000`. `docker-compose.yml` runs the API with relative bind mounts
+for `.local_models/` (read-only) and `.chroma/` (read-write). These large
+local assets stay out of the image and out of Git, and no cloud model API is
+used.
 
 ```bash
-docker build -t zomato-order-intelligence:latest .
-docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence:latest
-docker ps
+# Build the image and start the API with local model and index mounts.
+docker compose up -d --build
+docker compose ps
 curl http://localhost:8000/health
-curl http://localhost:8000/info
+
+# Stop and remove the container and network (host model files and index stay).
+docker compose down
 ```
 
-Results: the build completed successfully; `docker ps` showed `zomato-api`
-running with `0.0.0.0:8000->8000/tcp`; `/health` returned `{"status":"ok"}`;
-and `/info` returned HTTP 200 with the ETA, cancellation-risk and support model
-details. Docker logs showed `Application startup complete`, Uvicorn on port
-8000, and HTTP 200 for `GET /health` and `GET /info`. Only `/health` and
-`/info` were tested inside the container; `/predict/eta`,
-`/predict/cancel-risk` and `/support/ask` were not tested inside Docker.
-`/support/ask` inside a container returns the refusal string with
-`refused: true` because `.chroma/` and `.local_models/` are excluded by
-`.dockerignore`.
+On a new machine, first download the local models with
+`HF_HUB_DISABLE_XET=1 python scripts/partD_download.py` and rebuild the index
+with `PYTHONPATH=. python scripts/partD_build_index.py`. Then start Compose.
+
+Verified on 20 December 2026 (Docker 29.10.2, arm64 macOS):
+
+- `docker compose up -d --build` rebuilt the image
+  `zomato-order-intelligence:latest` from the current project files (the
+  `COPY . .` layer re-ran; image ID changed from `38c963c24750` to
+  `f16cab7e2090`), recreated container `zomato-api` on
+  `0.0.0.0:8000->8000/tcp`, and reported `healthy`.
+- `GET /`, `GET /health` (`{"status":"ok"}`) and `GET /info` returned HTTP 200.
+- `POST /predict/eta` returned HTTP 200 with
+  `{"eta_minutes":49.69748809696286,"model_version":"eta-lasso-alpha-0.01-v1"}`.
+- `POST /predict/cancel-risk` returned HTTP 200 with
+  `{"cancel_probability":0.019117704566330336,"flag":0,"threshold":0.1,"model_version":"cancel-logistic-threshold-0.10-v1"}`.
+- `POST /support/ask` for "What should I do if my food delivery is delayed?"
+  returned HTTP 200 with `refused: false`, source `ZPOL-DL-01`, and the
+  retrieved delay-credit policy text. A refund question returned source
+  `ZPOL-RF-02` with `refused: false`.
+- An invalid ETA payload and a missing-field cancel-risk request each returned
+  HTTP 422. An injection question returned HTTP 200 with `refused: true` and
+  `blocked: true`. The container stayed healthy after all requests.
+
+Limitations: `/support/ask` needs the local Qwen, embedding and re-ranker
+files under `.local_models/` and the Chroma index under `.chroma/`. Without
+those bind mounts, it returns the existing refusal with `refused: true`.
+On a different machine, download the models and rebuild the index before
+startup. The Part D accuracy and safety limitations still apply inside Docker.
+A read-only `.chroma/` mount was tested and failed because Chroma opens its
+SQLite store in write mode, so `.chroma/` is mounted read-write. The final tests
+ran on the image rebuilt from current files.
 
 ### Free-path choices
 
@@ -391,7 +418,7 @@ details. Docker logs showed `Application startup complete`, Uvicorn on port
 | Embeddings (Part D) | Local `sentence-transformers/all-MiniLM-L6-v2` |
 | Re-ranker (Part D) | Local `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Vector store (Part D) | Local in-process ChromaDB under `.chroma/` |
-| Docker (Part E) | `Dockerfile` built and run locally on arm64 macOS; `/health` and `/info` checked in the container |
+| Docker (Part E) | `Dockerfile` and `docker-compose.yml` run locally on arm64 macOS; all API endpoints checked in the container with bind-mounted local models and Chroma index |
 | Hosting | Public GitHub repository on `main` |
 
 ### Git history note

@@ -12,3 +12,4 @@ logs
 .env.*
 .DS_Store
 .freebuff
+docker-compose.yml
