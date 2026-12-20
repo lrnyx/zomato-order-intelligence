@@ -6,17 +6,35 @@ This project uses the synthetic datasets supplied in the capstone assessment. It
 
 ## Project objective
 
-Build a system that estimates delivery time, predicts cancellation risk, analyses customer behaviour, recommends restaurants and answers support questions using a policy knowledge base. The final system will expose the models through an API and include monitoring and responsible-AI checks.
+Build a system that estimates delivery time, predicts cancellation risk, analyses customer behaviour, recommends restaurants and answers support questions using a policy knowledge base. The system exposes the Part B models and the Part D assistant through a FastAPI service and includes release gates, monitoring, drift detection and responsible-AI documentation.
 
 ## Project progress
 
-| Part | Scope |
+| Part | Scope | Status |
+|---|---|---|
+| A | Data cleaning, train-test split, preprocessing and statistical audit | Complete |
+| B | ETA regression, cancellation classification and neural-network challenger | Complete |
+| C | Customer segmentation, anomaly detection and recommendations | Complete |
+| D | Support-ticket classification and retrieval-augmented generation | Complete (human review: 2.50/5; not for unattended use) |
+| E | API, packaging, release gates, monitoring, drift, responsible AI | Complete (Docker build not executable locally) |
+
+## Repository layout
+
+| Path | Contents |
 |---|---|
-| A | Data cleaning, train-test split, preprocessing and statistical audit |
-| B | ETA regression, cancellation classification and neural-network challenger (planned) |
-| C | Customer segmentation, anomaly detection and recommendations (planned) |
-| D | Support-ticket classification and retrieval-augmented generation (planned) |
-| E | API, packaging, monitoring and responsible AI (planned) |
+| `data/` | Generator, supplied datasets, Part A splits and evaluation sets |
+| `src/` | Shared cleaning, feature-building, neural-network and recommender code |
+| `scripts/` | Part A to Part D experiment, evaluation and verification scripts, plus Part E demos |
+| `app/` | Local support assistant (`support.py`, `local.py`, `retrieval.py`) and FastAPI service (`main.py`) |
+| `guardrails/` | Input and output guardrails for the support assistant |
+| `mlops/` | Release gates (`pipeline_gates.py`), monitoring (`monitoring.py`), drift (`drift.py`) and responsible AI (`responsible_ai.py`) |
+| `tests/` | `api_checks.py` FastAPI TestClient checks |
+| `models/` | Saved joblib pipelines, threshold and neural checkpoint |
+| `prompts/` | Prompts for triage, answering and judging |
+| `reports/` | Markdown reports for Parts A to E and saved evaluation evidence |
+| `docs/` | Verification log, model cards and decision records |
+| `experiments/` | Experiment log for Part B Stage 1 |
+| `Dockerfile`, `.dockerignore` | CPU-only API image definition |
 
 ## Data dictionary
 
@@ -85,7 +103,7 @@ PYTHONPATH=. python scripts/partA_clean_and_audit.py
 
 The Part A report is written to `reports/partA_data_audit.md`. All statistical results are computed by the script. The supplied generator uses seed 2026; the train-test split and random sampling use seed 42. The split is stratified on cancellation, and preprocessing statistics and exploratory tests use only the training set. Test data is reserved for final model evaluation in later parts.
 
-Further reproduction commands and model results will be added as the remaining parts are implemented.
+The remaining sections list the reproduction commands in execution order and the expected one-line result of each.
 
 ## Part B · Stages 1 and 2
 
@@ -251,4 +269,95 @@ PYTHONPATH=. python scripts/partD_compare.py
 Refusals fell from 12 to 7 and reference quotes rose from 3 to 8 of 16.
 One irrelevant quote remained. The automatic safety mean fell from 2.4375
 to 1.9375 despite unchanged security decisions. The model sometimes misreads
-the very text it grades. Independent review is still pending.
+the very text it grades. Independent student review gave a human mean of
+2.50/5 versus 3.50/5 from the automated judge on the same eight answers
+(mean absolute difference 1.000, 87.50% within one point), with Q3 scored 1
+by the student and 5 by the judge. See `reports/partD_support_assistant.md`
+and `reports/partE_serving_and_responsible_ai.md`.
+
+## Part E · Serving, MLOps and responsible AI
+
+Run from the repository root with the existing Parts A–D artifacts in place.
+The service loads the saved Part B pipelines once at startup, calls the shared
+`build_features` step and wraps the Part D assistant unchanged.
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+PYTHONPATH=. python tests/api_checks.py
+PYTHONPATH=. python mlops/pipeline_gates.py
+PYTHONPATH=. python scripts/partE_monitoring_demo.py
+PYTHONPATH=. python mlops/drift.py
+PYTHONPATH=. python mlops/responsible_ai.py
+PYTHONPATH=. python scripts/verify_partE.py
+```
+
+| Command | Expected one-line result |
+|---|---|
+| `python -m pip install -r requirements.txt` | Pinned environment installed; FastAPI 0.168.3, Starlette 1.11.2 and httpx2 2.18.1 added for Part E. |
+| `python -m pip check` | No broken requirements found. |
+| `PYTHONPATH=. python tests/api_checks.py` | Both pipelines start with `build_features`; five rows match offline to 0.00e+00; invalid input returns 422; injection is refused; `API checks passed`. |
+| `PYTHONPATH=. python mlops/pipeline_gates.py` | `[PASS] data_quality gate`, `[PASS] model gate`, `[PASS] output gate`; exit status 0. |
+| `PYTHONPATH=. python scripts/partE_monitoring_demo.py` | `total_predictions: 200`, `total_errors: 0`, `cancel_flag_rate_last_100: 0.4000`, `latency_ms: P50=3.935 P95=4.172 P99=8.972`, plus 20 sample JSONL lines. |
+| `PYTHONPATH=. python mlops/drift.py` | Two drift tables; normal comparison has no PSI above 0.2; shifted comparison shows `distance_km` PSI 4.9036 and weather PSI 0.2326. |
+| `PYTHONPATH=. python mlops/responsible_ai.py` | Five-city fairness table, selection ratio 0.690 (warning), three oversight bands, cancellation segment metrics and 38-field privacy table. |
+| `PYTHONPATH=. python scripts/verify_partE.py` | `Part E verification passed`. |
+
+Deliberately failing gate run (constant feature copy; use a temporary file):
+
+```bash
+python - <<'PY'
+import pandas as pd
+t = pd.read_csv('data/train.csv')
+t['promo_used'] = 0
+t.to_csv('/tmp/train_constant.csv', index=False)
+PY
+PYTHONPATH=. python mlops/pipeline_gates.py --train /tmp/train_constant.csv
+```
+
+Expected: `[FAIL] data_quality gate` with `reason: constant feature: promo_used`
+and exit status 1. The minimum minority-class share is configurable with
+`--min-minority-share` (default 0.05) because cancellation is a naturally rare
+event (training share 6.54%).
+
+### Run the API
+
+```bash
+PYTHONPATH=. .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+curl http://127.0.0.1:8000/health
+```
+
+Expected health response: `{"status":"ok"}`. Interactive API docs are at
+`http://127.0.0.1:8000/docs`. The server reads `config/support.json` and local
+models under `.local_models/`; without the Chroma index or model downloads,
+`/support/ask` returns the existing refusal with `refused: true`.
+
+Docker is not installed on the development MacBook Air, so the image build was
+not executed. The committed `Dockerfile` uses `python:3.12-slim`, installs
+pinned requirements and CPU-only PyTorch before copying the code, and starts
+Uvicorn on `0.0.0.0:8000`. On a Docker host:
+
+```bash
+docker build -t zomato-order-intelligence .
+docker run --rm -p 8000:8000 zomato-order-intelligence
+curl http://127.0.0.1:8000/health
+```
+
+### Free-path choices
+
+| Choice | Free path used |
+|---|---|
+| Language model (Part D) | Local `Qwen/Qwen2.5-0.5B-Instruct` run on CPU; no paid API or key |
+| Embeddings (Part D) | Local `sentence-transformers/all-MiniLM-L6-v2` |
+| Re-ranker (Part D) | Local `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| Vector store (Part D) | Local in-process ChromaDB under `.chroma/` |
+| Docker (Part E) | Dockerfile committed; Docker unavailable locally, so Uvicorn was run locally |
+| Hosting | Public GitHub repository on `main` |
+
+### Git history note
+
+The repository has more than 12 commits with meaningful messages on `main`.
+The existing history covers 4 calendar days (15, 17, 19 and 20 December 2026),
+which is below the 8-calendar-day rubric requirement. No commit dates were
+backdated or fabricated.

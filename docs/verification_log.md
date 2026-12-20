@@ -189,3 +189,275 @@ Human mean accuracy is 2.50/5 versus 3.50/5 from the automated judge on the same
 rows, with mean absolute difference 1.000 and 87.50% within one point. The Q3
 disagreement (human 1, judge 5) remains visible. The automated safety score
 decreased from 2.4375 to 1.9375 and is not hidden.
+
+## Part E · Serving, monitoring and responsible AI (2026-12-20)
+Ran from the repository root in the existing arm64 Python 3.12.16 virtual environment. `pip check` exited 0 with `No broken requirements found.`
+### API checks
+
+```bash
+PYTHONPATH=. python tests/api_checks.py
+```
+
+Exit status: 0
+
+```text
+Both saved pipelines start with build_features
+GET /, /health and /info returned 200; /health is {status: ok}
+row 0: eta=49.6974880970 diff=0.00e+00 cancel=0.0191177046 diff=0.00e+00 flag=0
+row 1: eta=57.1108301327 diff=0.00e+00 cancel=0.2046281345 diff=0.00e+00 flag=1
+row 2: eta=58.9496510864 diff=0.00e+00 cancel=0.0112093394 diff=0.00e+00 flag=0
+row 3: eta=35.2899681463 diff=0.00e+00 cancel=0.0072953837 diff=0.00e+00 flag=0
+row 4: eta=58.5067951722 diff=0.00e+00 cancel=0.5316025011 diff=0.00e+00 flag=1
+Invalid items=0 returned 422
+Valid /support/ask returned 200 with answer, refused, sources and guardrails
+Injection attempt refused: {"blocked": true, "classifier": false, "content": "allow", "keyword": true, "output_changed": false, "security_raw": "0", "threshold": "not reached"}
+API checks passed
+```
+
+### Release gates: passing run
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py
+```
+
+Exit status: 0
+
+```text
+[PASS] data_quality gate
+[PASS] model gate
+  eta_rmse: 4.917569
+  eta_baseline_rmse: 14.749624
+  eta_improvement: 0.666597
+  cancel_average_precision: 0.335988
+  cancel_positive_rate: 0.065635
+[PASS] output gate
+```
+### Release gates: deliberately failing run
+
+The temporary copy `/tmp/train_constant.csv` is `data/train.csv` with `promo_used` set to a constant 0. The source data was not modified.
+
+```bash
+PYTHONPATH=. python mlops/pipeline_gates.py --train /tmp/train_constant.csv
+```
+
+Exit status: 1
+
+```text
+[FAIL] data_quality gate
+  reason: constant feature: promo_used
+[PASS] model gate
+  eta_rmse: 4.917569
+  eta_baseline_rmse: 14.749624
+  eta_improvement: 0.666597
+  cancel_average_precision: 0.335988
+  cancel_positive_rate: 0.065635
+[PASS] output gate
+```
+### Structured logging and latency metrics (200 simulated requests)
+
+```bash
+PYTHONPATH=. python scripts/partE_monitoring_demo.py
+```
+
+Exit status: 0
+
+```text
+total_predictions: 200
+total_errors: 0
+cancel_flag_rate_last_100: 0.4000
+latency_ms: P50=3.824 P95=4.052 P99=4.246 mean=3.877 count=200
+error counter check: passed
+20 sample JSONL lines:
+{"timestamp": "2026-12-20T08:14:16.545610+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 49.69748809696286, "confidence": 0.8888338089306783, "latency_ms": 10.43}
+{"timestamp": "2026-12-20T08:14:16.551767+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.20462813445130126, "confidence": 0.7953718655486988, "latency_ms": 4.23}
+{"timestamp": "2026-12-20T08:14:16.556867+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 58.94965108636226, "confidence": 0.8888338089306783, "latency_ms": 3.936}
+{"timestamp": "2026-12-20T08:14:16.561842+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.0072953836640808015, "confidence": 0.9927046163359192, "latency_ms": 3.843}
+{"timestamp": "2026-12-20T08:14:16.566833+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 58.5067951722307, "confidence": 0.8888338089306783, "latency_ms": 3.913}
+{"timestamp": "2026-12-20T08:14:16.571699+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.019117704566330336, "confidence": 0.9808822954336697, "latency_ms": 3.825}
+{"timestamp": "2026-12-20T08:14:16.576534+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 57.11083013266315, "confidence": 0.8888338089306783, "latency_ms": 3.778}
+{"timestamp": "2026-12-20T08:14:16.581461+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.011209339410575916, "confidence": 0.9887906605894241, "latency_ms": 3.839}
+{"timestamp": "2026-12-20T08:14:16.586294+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 35.2899681463215, "confidence": 0.8888338089306783, "latency_ms": 3.832}
+{"timestamp": "2026-12-20T08:14:16.591153+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.5316025011121884, "confidence": 0.5316025011121884, "latency_ms": 3.832}
+{"timestamp": "2026-12-20T08:14:16.596033+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 49.69748809696286, "confidence": 0.8888338089306783, "latency_ms": 3.814}
+{"timestamp": "2026-12-20T08:14:16.600891+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.20462813445130126, "confidence": 0.7953718655486988, "latency_ms": 3.843}
+{"timestamp": "2026-12-20T08:14:16.605720+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 58.94965108636226, "confidence": 0.8888338089306783, "latency_ms": 3.765}
+{"timestamp": "2026-12-20T08:14:16.610513+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.0072953836640808015, "confidence": 0.9927046163359192, "latency_ms": 3.757}
+{"timestamp": "2026-12-20T08:14:16.615312+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 58.5067951722307, "confidence": 0.8888338089306783, "latency_ms": 3.758}
+{"timestamp": "2026-12-20T08:14:16.620162+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.019117704566330336, "confidence": 0.9808822954336697, "latency_ms": 3.812}
+{"timestamp": "2026-12-20T08:14:16.624991+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 57.11083013266315, "confidence": 0.8888338089306783, "latency_ms": 3.777}
+{"timestamp": "2026-12-20T08:14:16.629827+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.011209339410575916, "confidence": 0.9887906605894241, "latency_ms": 3.77}
+{"timestamp": "2026-12-20T08:14:16.634830+00:00", "endpoint": "/predict/eta", "model_version": "eta-lasso-alpha-0.01-v1", "prediction": 35.2899681463215, "confidence": 0.8888338089306783, "latency_ms": 3.933}
+{"timestamp": "2026-12-20T08:14:16.639777+00:00", "endpoint": "/predict/cancel-risk", "model_version": "cancel-logistic-threshold-0.10-v1", "prediction": 0.5316025011121884, "confidence": 0.5316025011121884, "latency_ms": 3.818}
+```
+### Drift detection
+
+```bash
+PYTHONPATH=. python mlops/drift.py
+```
+
+Exit status: 0
+
+```text
+## Normal comparison: train vs test
+| feature         | type        | model_feature   |   bins |   ks_statistic |   ks_pvalue |    psi | drift    |
+|:----------------|:------------|:----------------|-------:|---------------:|------------:|-------:|:---------|
+| items           | numeric     | model feature   |      6 |         0.0080 |      0.9996 | 0.0009 | no drift |
+| order_value_inr | numeric     | model feature   |     10 |         0.0133 |      0.8861 | 0.0018 | no drift |
+| distance_km     | numeric     | model feature   |     10 |         0.0142 |      0.8471 | 0.0025 | no drift |
+| prep_time_min   | numeric     | model feature   |     10 |         0.0144 |      0.8324 | 0.0025 | no drift |
+| rider_load      | numeric     | model feature   |      5 |         0.0048 |      1.0000 | 0.0007 | no drift |
+| promo_used      | numeric     | model feature   |      1 |         0.0080 |      0.9996 | 0.0000 | no drift |
+| weather         | categorical | model feature   |      4 |       nan      |    nan      | 0.0007 | no drift |
+
+## Shifted comparison: train vs shifted test
+| feature         | type        | model_feature   |   bins |   ks_statistic |   ks_pvalue |    psi | drift             |
+|:----------------|:------------|:----------------|-------:|---------------:|------------:|-------:|:------------------|
+| items           | numeric     | model feature   |      6 |         0.0080 |      0.9996 | 0.0009 | no drift          |
+| order_value_inr | numeric     | model feature   |     10 |         0.0133 |      0.8861 | 0.0018 | no drift          |
+| distance_km     | numeric     | model feature   |     10 |         0.6178 |      0.0000 | 4.9036 | significant drift |
+| prep_time_min   | numeric     | model feature   |     10 |         0.0144 |      0.8324 | 0.0025 | no drift          |
+| rider_load      | numeric     | model feature   |      5 |         0.0048 |      1.0000 | 0.0007 | no drift          |
+| promo_used      | numeric     | model feature   |      1 |         0.0080 |      0.9996 | 0.0000 | no drift          |
+| weather         | categorical | model feature   |      4 |       nan      |    nan      | 0.2326 | significant drift |
+
+Shifted heavy_rain rows: 598
+Shifted distance_km PSI: 4.9036
+```
+### Fairness, oversight, segments and privacy tables
+
+```bash
+PYTHONPATH=. python mlops/responsible_ai.py
+```
+
+Exit status: 0
+
+```text
+## Fairness
+| city      |   orders |   positives |   flagged |   selection_rate |    tpr |    fpr |   precision |
+|:----------|---------:|------------:|----------:|-----------------:|-------:|-------:|------------:|
+| Bengaluru |      518 |          33 |        97 |           0.1873 | 0.5758 | 0.1608 |      0.1959 |
+| Delhi     |      450 |          25 |        68 |           0.1511 | 0.5600 | 0.1271 |      0.2059 |
+| Hyderabad |      426 |          29 |        76 |           0.1784 | 0.6897 | 0.1411 |      0.2632 |
+| Mumbai    |      525 |          29 |       115 |           0.2190 | 0.6552 | 0.1935 |      0.1652 |
+| Pune      |      473 |          41 |        78 |           0.1649 | 0.5366 | 0.1296 |      0.2821 |
+
+{
+  "demographic_parity_difference": 0.06793650793650793,
+  "equal_opportunity_difference": 0.15306980656013458,
+  "selection_ratio": 0.6898550724637681,
+  "selection_ratio_warning": true
+}
+
+## Human oversight
+| band   | probability_range   | action                         |   orders |   orders_per_1000 |   cancellations |   cancellations_per_1000 |   caught_cancellations |   false_alerts |   missed_cost_per_1000 |   false_alert_cost_per_1000 |
+|:-------|:--------------------|:-------------------------------|---------:|------------------:|----------------:|-------------------------:|-----------------------:|---------------:|-----------------------:|----------------------------:|
+| Low    | p < 0.10            | No action                      |     1958 |             818.6 |              63 |                     26.3 |                      0 |              0 |                 3160.5 |                         0.0 |
+| Medium | 0.10 <= p < 0.50    | Proactive confirmation message |      415 |             173.5 |              81 |                     33.9 |                     81 |            334 |                    0.0 |                      2094.5 |
+| High   | p >= 0.50           | Human support call             |       19 |               7.9 |              13 |                      5.4 |                     13 |              6 |                    0.0 |                        37.6 |
+
+## Cancellation model segments
+| segment_type   | segment   |   orders |   positives |   average_precision |   precision |   recall |
+|:---------------|:----------|---------:|------------:|--------------------:|------------:|---------:|
+| city           | Bengaluru |      518 |          33 |              0.2229 |      0.1959 |   0.5758 |
+| city           | Delhi     |      450 |          25 |              0.3549 |      0.2059 |   0.5600 |
+| city           | Hyderabad |      426 |          29 |              0.4600 |      0.2632 |   0.6897 |
+| city           | Mumbai    |      525 |          29 |              0.3022 |      0.1652 |   0.6552 |
+| city           | Pune      |      473 |          41 |              0.4335 |      0.2821 |   0.5366 |
+| distance_band  | long      |      330 |          60 |              0.5250 |      0.2898 |   0.8500 |
+| distance_band  | medium    |     1021 |          61 |              0.2386 |      0.1879 |   0.5082 |
+| distance_band  | missing   |       91 |           6 |              0.2361 |      0.1250 |   0.1667 |
+| distance_band  | short     |      950 |          30 |              0.1938 |      0.1294 |   0.3667 |
+
+## Privacy
+| file              | field               | classification    | reason                                                      |
+|:------------------|:--------------------|:------------------|:------------------------------------------------------------|
+| restaurants.csv   | restaurant_id       | direct identifier | Unique restaurant key can identify a restaurant.            |
+| restaurants.csv   | cuisine             | non-identifying   | Cuisine category is a business attribute.                   |
+| restaurants.csv   | rating              | non-identifying   | Restaurant quality score is not personal data.              |
+| restaurants.csv   | avg_prep_min        | non-identifying   | Restaurant preparation-time attribute.                      |
+| restaurants.csv   | price_tier          | non-identifying   | Restaurant price category.                                  |
+| customers.csv     | customer_id         | direct identifier | Unique customer key directly links to one person.           |
+| customers.csv     | city                | quasi-identifier  | City can narrow a person when combined with other fields.   |
+| customers.csv     | monthly_orders      | quasi-identifier  | Behavioural count can help re-identify a customer.          |
+| customers.csv     | avg_order_value_inr | quasi-identifier  | Spending pattern is sensitive behavioural data.             |
+| customers.csv     | promo_share         | quasi-identifier  | Promotion behaviour can help re-identify a customer.        |
+| customers.csv     | late_night_share    | quasi-identifier  | Timing behaviour is sensitive behavioural data.             |
+| orders.csv        | order_id            | direct identifier | Unique order key links to one transaction.                  |
+| orders.csv        | customer_id         | direct identifier | Links an order to one customer.                             |
+| orders.csv        | restaurant_id       | quasi-identifier  | Links to a restaurant and can narrow the customer.          |
+| orders.csv        | order_ts            | quasi-identifier  | Timestamp can be combined with other fields to re-identify. |
+| orders.csv        | city                | quasi-identifier  | City narrows the possible customer.                         |
+| orders.csv        | items               | non-identifying   | Order basket count without a person key.                    |
+| orders.csv        | order_value_inr     | quasi-identifier  | Unusual values can make an order distinctive.               |
+| orders.csv        | distance_km         | quasi-identifier  | Delivery distance can help link an order to a location.     |
+| orders.csv        | prep_time_min       | non-identifying   | Kitchen timing attribute.                                   |
+| orders.csv        | rider_load          | non-identifying   | Dispatch load attribute.                                    |
+| orders.csv        | weather             | non-identifying   | Weather category.                                           |
+| orders.csv        | payment_mode        | quasi-identifier  | Payment method is a sensitive order attribute.              |
+| orders.csv        | promo_used          | non-identifying   | Promotion flag without a person key.                        |
+| orders.csv        | delivery_time_min   | non-identifying   | Order outcome timing.                                       |
+| orders.csv        | cancelled           | non-identifying   | Order outcome label.                                        |
+| orders.csv        | refund_issued       | non-identifying   | Post-order resolution flag.                                 |
+| anomaly_truth.csv | order_id            | direct identifier | Identifies the abnormal order.                              |
+| interactions.csv  | user_id             | direct identifier | Panel user key, separate from customer_id.                  |
+| interactions.csv  | restaurant_id       | quasi-identifier  | Rated restaurant can narrow the panel user.                 |
+| interactions.csv  | rating              | quasi-identifier  | Rating behaviour can help re-identify a user.               |
+| tickets.csv       | ticket_id           | direct identifier | Unique support-ticket key.                                  |
+| tickets.csv       | text                | quasi-identifier  | Free text may contain personal details in real data.        |
+| tickets.csv       | category            | non-identifying   | Ticket category label.                                      |
+| help_center.json  | doc_id              | non-identifying   | Policy document key.                                        |
+| help_center.json  | text                | non-identifying   | Policy text with no customer data.                          |
+| golden_set.json   | expected_doc_id     | non-identifying   | Policy reference key.                                       |
+| golden_set.json   | question            | non-identifying   | Synthetic evaluation question.                              |
+privacy rows: 38
+```
+### Part E verifier
+
+```bash
+PYTHONPATH=. python scripts/verify_partE.py
+```
+
+Exit status: 0
+
+```text
+Part E files exist
+Ignore rules and Dockerfile elements present
+All three release gates pass on real data
+Drift tables reconcile: normal clean, shifted distance flagged
+Fairness, oversight, segment and privacy tables reconcile
+Report, model cards and decision records present with required sections
+Part E verification passed
+```
+### Part D verifier after human-rating update
+
+```bash
+PYTHONPATH=. python scripts/verify_partD.py
+```
+
+Exit status: 0
+
+```text
+Two confusion matrices and invalid counts reconcile with 100 tickets each
+Four retrieval metrics and six threshold rows reconcile
+Security metrics, judge means, human agreement, 16 components and eight review cases verified
+Missing model refused safely and invalid review inputs rejected
+```
+### Packaging evidence without Docker
+
+`docker --version` fails because Docker is not installed on this MacBook Air. Per the brief, the Dockerfile is committed and graded by reading; the API was run locally with Uvicorn instead:
+
+```bash
+PYTHONPATH=. .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+curl http://127.0.0.1:8000/health
+curl -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/info
+```
+
+```text
+ready=1 health={"status":"ok"}
+info_status=200
+```
+
+`/support/ask` inside a container may return the refusal string with `refused: true` because `.chroma/` and `.local_models/` are excluded by `.dockerignore` and are not in the build context; this is allowed by the brief.
+### Git history limitation
+
+`git rev-list --count HEAD` is greater than 12, but `git log --format=%ad --date=short | sort -u` shows only four distinct calendar days (15, 17, 19 and 20 December 2026). The 8-calendar-day requirement is therefore not met. No commit dates were backdated or fabricated.
