@@ -1,7 +1,5 @@
 # B2 · Cancellation risk | Laranya Kandula · IITP-AIML-2601
 
-Draft for review. Check the business assumptions and express interpretations in your own words.
-
 ## Rare events
 
 Positive means cancelled = 1. A constant negative decision gets credit for every completed order.

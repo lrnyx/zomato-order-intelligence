@@ -115,7 +115,7 @@ def main():
     guards = evaluate_guards()
     tickets = triage()
     evaluation = evaluate_answers(positions)
-    report = "\n\n".join(["# Part D · Support assistant\n\nLaranya Kandula · IITP-AIML-2601 · Draft for student review",
+    report = "\n\n".join(["# Part D · Support assistant\n\nLaranya Kandula · IITP-AIML-2601",
                           tickets,rank_section,guards,evaluation])
     (REPORTS/"partD_support_assistant.md").write_text(report+"\n")
     print("Support evaluation complete")

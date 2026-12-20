@@ -37,8 +37,9 @@
   retrieval method, similarity threshold and guardrails unchanged.
 - **Consequence:** Final refusals fell from 12 to 7 and exact reference quotes
   rose from 3 to 8 of 16. The automatic safety mean fell from 2.4375 to 1.9375.
-  The independent student rating was 2.50/5 versus 3.5625/5 from the automated
-  judge, so the assistant is not ready for unattended use.
+  The independent student rating was 2.50/5 versus 3.50/5 from the automated
+  judge on the same eight rows (3.5625/5 across all 16), so the assistant is not
+  ready for unattended use.
 
 ### D4 · Serve the saved training pipelines through one API
 

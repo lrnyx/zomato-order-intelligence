@@ -125,8 +125,6 @@ results = log[["model", "params_json", "cv_rmse_mean", "cv_rmse_std"]]
 best = results.loc[results.groupby("model").cv_rmse_mean.idxmin()].sort_values("cv_rmse_mean")
 Path("reports/partB_eta_model.md").write_text(f"""# B1 · Delivery time | Laranya Kandula · IITP-AIML-2601
 
-Draft. Review interpretations and rewrite in your own words before submitting.
-
 Supervised regression predicts delivery_time_min. RMSE penalizes large misses more heavily.
 The constant training mean of {y.mean():.3f} minutes gives test RMSE {baseline:.4f}.
 The lowest five-fold mean RMSE selected {log.loc[winner,'model']} before test access.

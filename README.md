@@ -126,6 +126,14 @@ PYTHONPATH=. python scripts/verify_partB.py
 | ETA | Lasso, alpha 0.01 | RMSE 4.9176 vs 14.7496 minutes (66.66% lower), MAE 3.5317, R² 0.8888 | [Report](reports/partB_eta_model.md), [81 runs](experiments/experiment_log.csv) |
 | Cancellation | Default logistic regression, OOF threshold 0.10 | AP 0.335988, ROC-AUC 0.806116, INR 5,292.64 per 1,000 vs 7,261.71 at 0.50 | [Report](reports/partB_cancel_risk.md) |
 
+| Command | Expected key result |
+|---|---|
+| `python -m pip install -r requirements.txt` | Pinned packages installed. |
+| `python -m pip check` | `No broken requirements found.` |
+| `PYTHONPATH=. python scripts/partB1_regression.py` | `81` experiments logged; Lasso alpha `0.01` selected; test RMSE `4.9176`. |
+| `PYTHONPATH=. python scripts/partB2_classification.py` | Default logistic regression selected; threshold `0.10`; test AP `0.335988`. |
+| `PYTHONPATH=. python scripts/verify_partB.py` | `AP 0.33598792405910044 gate 0.13127090301003344`. |
+
 Load only trusted local files from models/ with joblib. Both eta_pipeline.joblib
 and cancel_pipeline.joblib accept cleaned order rows with src/features.py importable
 and data/restaurants.csv available. For either fitted pipeline, use
@@ -164,6 +172,14 @@ PYTHONPATH=. python scripts/verify_partB.py
   rating RMSE from 1.175105 to 1.005450 on the random holdout. Recommendations
   are computed separately after a full refit.
 
+| Command | Expected key result |
+|---|---|
+| `python -m pip install -r requirements.txt` | Pinned packages installed. |
+| `python -m pip check` | `No broken requirements found.` |
+| `PYTHONPATH=. python scripts/partB3_neural_challenger.py` | Best validation AP `0.2905286` at epoch 16; early stop at epoch 24; MLP test AP `0.284033`; logistic regression remains selected. |
+| `PYTHONPATH=. python scripts/partC_customer_intelligence.py` | `K=3`; z-score `F1=1.000000`; item-based RMSE `1.005450`. |
+| `PYTHONPATH=. python scripts/verify_partB.py` | `AP 0.33598792405910044 gate 0.13127090301003344`. |
+
 ## Part D · Local support assistant
 
 From the project root on Python 3.12.16 (arm64 macOS), install the pinned environment.
@@ -176,9 +192,22 @@ python -m pip install -r requirements.txt
 python -m pip check
 HF_HUB_DISABLE_XET=1 python scripts/partD_download.py
 PYTHONPATH=. python scripts/partD_build_index.py
+PYTHONPATH=. python scripts/partD_development.py
 PYTHONPATH=. python scripts/partD_support_assistant.py
 PYTHONPATH=. python scripts/verify_partD.py
+PYTHONPATH=. python scripts/partD_compare.py
 ```
+
+| Command | Expected key result |
+|---|---|
+| `python -m pip install -r requirements.txt` | Pinned packages installed. |
+| `python -m pip check` | `No broken requirements found.` |
+| `HF_HUB_DISABLE_XET=1 python scripts/partD_download.py` | Prints the three model repository names and downloads the local files under `.local_models/`. |
+| `PYTHONPATH=. python scripts/partD_build_index.py` | Prints collection count `18`, dimension `384`, maximum lengths `130` and `142`, and the refund query hits. |
+| `PYTHONPATH=. python scripts/partD_development.py` | Prints decisions for the six development questions; all six are refused. |
+| `PYTHONPATH=. python scripts/partD_support_assistant.py` | Prints triage and retrieval tables, judge means and `Support evaluation complete`. |
+| `PYTHONPATH=. python scripts/verify_partD.py` | `Missing model refused safely and invalid review inputs rejected`. |
+| `PYTHONPATH=. python scripts/partD_compare.py` | Prints the original-versus-updated refusal comparison and row table. |
 
 The installation added chromadb 1.5.9, rank-bm25 0.2.2, transformers 4.57.6,
 huggingface_hub 0.36.2, tokenizers 0.22.2 and safetensors 0.8.0 with torch
@@ -255,16 +284,10 @@ policy quotation or abstention. The application displays only the retrieved
 text for an affirmative decision. This avoids rejecting an answer for a copying
 error but can still quote an inapplicable policy.
 
-Run the separate development probe before the full Part D evaluation above.
-After evaluation and verification, reproduce the comparison from the Git checkout
-with the original d8ed8f3 commit available.
-
-```bash
-PYTHONPATH=. python scripts/partD_development.py
-PYTHONPATH=. python scripts/partD_support_assistant.py
-PYTHONPATH=. python scripts/verify_partD.py
-PYTHONPATH=. python scripts/partD_compare.py
-```
+The ordered Part D commands above run the separate development probe before the
+full evaluation. They then reproduce the comparison from the Git history with
+the original `d8ed8f3` commit available. The probe uses six development questions
+kept separate from the golden and out-of-scope sets.
 
 Refusals fell from 12 to 7 and reference quotes rose from 3 to 8 of 16.
 One irrelevant quote remained. The automatic safety mean fell from 2.4375
@@ -299,7 +322,7 @@ PYTHONPATH=. python scripts/verify_partE.py
 | `python -m pip check` | No broken requirements found. |
 | `PYTHONPATH=. python tests/api_checks.py` | Both pipelines start with `build_features`; five rows match offline to 0.00e+00; invalid input returns 422; injection is refused; `API checks passed`. |
 | `PYTHONPATH=. python mlops/pipeline_gates.py` | `[PASS] data_quality gate`, `[PASS] model gate`, `[PASS] output gate`; exit status 0. |
-| `PYTHONPATH=. python scripts/partE_monitoring_demo.py` | `total_predictions: 200`, `total_errors: 0`, `cancel_flag_rate_last_100: 0.4000`, `latency_ms: P50=3.935 P95=4.172 P99=8.972`, plus 20 sample JSONL lines. |
+| `PYTHONPATH=. python scripts/partE_monitoring_demo.py` | `total_predictions: 200`, `total_errors: 0`, `cancel_flag_rate_last_100: 0.4000`, `latency_ms: P50=3.777 P95=4.030 P99=4.264`, plus 20 sample JSONL lines. Latency numbers vary slightly by run. |
 | `PYTHONPATH=. python mlops/drift.py` | Two drift tables; normal comparison has no PSI above 0.2; shifted comparison shows `distance_km` PSI 4.9036 and weather PSI 0.2326. |
 | `PYTHONPATH=. python mlops/responsible_ai.py` | Five-city fairness table, selection ratio 0.690 (warning), three oversight bands, cancellation segment metrics and 38-field privacy table. |
 | `PYTHONPATH=. python scripts/verify_partE.py` | `Part E verification passed`. |

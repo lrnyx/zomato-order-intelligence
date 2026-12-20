@@ -1,7 +1,7 @@
 # Part D refusal investigation
 
-The [original run](https://github.com/lrnyx/zomato-order-intelligence/tree/d8ed8f3/reports)
-and [updated run](partD_support_assistant.md) cover the same 16 questions.
+The original run at commit `d8ed8f3` and the
+[updated run](partD_support_assistant.md) cover the same 16 questions.
 The standalone cosine sweep evaluates every question. In the original live flow
 15 reached and passed the cutoff.
 Security blocked the spoiled-food complaint first. The remaining refusals came

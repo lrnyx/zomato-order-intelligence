@@ -149,10 +149,10 @@ rows). Results:
 | Total predictions | 200 |
 | Total errors | 0 |
 | Cancel flag rate, last 100 | 0.4000 |
-| P50 latency (ms) | 3.935 |
-| P95 latency (ms) | 4.172 |
-| P99 latency (ms) | 8.972 |
-| Mean latency (ms) | 4.095 |
+| P50 latency (ms) | 3.777 |
+| P95 latency (ms) | 4.030 |
+| P99 latency (ms) | 4.264 |
+| Mean latency (ms) | 3.860 |
 
 The error counter was also checked in isolation and incremented correctly.
 P99 matters more than the average because users notice the slow tail, while

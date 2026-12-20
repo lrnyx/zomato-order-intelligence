@@ -1,6 +1,6 @@
 # B3 · Neural cancellation challenger
 
-Laranya Kandula · IITP-AIML-2601 · Review the interpretation before submission.
+Laranya Kandula · IITP-AIML-2601.
 
 The frozen B2 pipeline supplies 31 inputs. Hidden blocks use
 64 and 32 units with batch normalization and ReLU. The final linear layer

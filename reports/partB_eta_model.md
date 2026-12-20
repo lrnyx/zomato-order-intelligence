@@ -1,7 +1,5 @@
 # B1 · Delivery time | Laranya Kandula · IITP-AIML-2601
 
-Draft. Review interpretations and rewrite in your own words before submitting.
-
 Supervised regression predicts delivery_time_min. RMSE penalizes large misses more heavily.
 The constant training mean of 53.917 minutes gives test RMSE 14.7496.
 The lowest five-fold mean RMSE selected Lasso before test access.

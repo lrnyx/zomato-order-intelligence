@@ -1,6 +1,6 @@
 # Part D · Support assistant
 
-Laranya Kandula · IITP-AIML-2601 · Draft for student review
+Laranya Kandula · IITP-AIML-2601
 
 ## Ticket triage
 

@@ -1,6 +1,6 @@
 # Part C · Customer intelligence
 
-Laranya Kandula · IITP-AIML-2601 · Review segment names and recommendations before submission.
+Laranya Kandula · IITP-AIML-2601.
 
 ## Customer segments
 
@@ -57,7 +57,7 @@ Only after fitting did we match flagged order IDs against all 120 injected IDs.
 |:---------|-----------:|-----------:|------------:|---------:|---------:|
 | Z-score  | 120.000000 | 120.000000 |    1.000000 | 1.000000 | 1.000000 |
 | IQR      | 156.000000 | 120.000000 |    0.769231 | 1.000000 | 0.869565 |
-| IF 0.005 |  60.000000 |  60.000000 |    1.000000 | 0.500000 | 0.666667 |
+| IF 0.01  | 120.000000 | 117.000000 |    0.975000 | 0.975000 | 0.975000 |
 
 ### Isolation Forest sensitivity
 

@@ -165,7 +165,7 @@ def main():
     scores, skew, orders, truth = anomalies()
     report = f"""# Part C · Customer intelligence
 
-Laranya Kandula · IITP-AIML-2601 · Review segment names and recommendations before submission.
+Laranya Kandula · IITP-AIML-2601.
 
 {segments}
 
@@ -177,7 +177,7 @@ rider load. Isolation Forest used all five inputs with seed 42. The two univaria
 rules used absolute population z-score above 3 and values outside the 1.5 IQR fences.
 Only after fitting did we match flagged order IDs against all {truth} injected IDs.
 
-{scores.iloc[:3].to_markdown(floatfmt=".6f")}
+{scores.loc[["Z-score", "IQR", "IF 0.01"]].to_markdown(floatfmt=".6f")}
 
 ### Isolation Forest sensitivity
 

@@ -65,8 +65,8 @@ if __name__ == "__main__":
         human_text = "Human evaluation remains pending."
     Path("reports/partD_comparison.md").write_text(f"""# Part D refusal investigation
 
-The [original run](https://github.com/lrnyx/zomato-order-intelligence/tree/d8ed8f3/reports)
-and [updated run](partD_support_assistant.md) cover the same {len(old)} questions.
+The original run at commit `d8ed8f3` and the
+[updated run](partD_support_assistant.md) cover the same {len(old)} questions.
 The standalone cosine sweep evaluates every question. In the original live flow
 {sum(r['guardrails']['threshold']=='pass' for r in old)} reached and passed the cutoff.
 Security blocked the spoiled-food complaint first. The remaining refusals came

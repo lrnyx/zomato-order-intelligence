@@ -121,7 +121,7 @@ def main():
     cheaper = comparison.INR.idxmin()
     report = f"""# B3 · Neural cancellation challenger
 
-Laranya Kandula · IITP-AIML-2601 · Review the interpretation before submission.
+Laranya Kandula · IITP-AIML-2601.
 
 {summary}
 
