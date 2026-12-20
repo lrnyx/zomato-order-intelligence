@@ -461,3 +461,28 @@ info_status=200
 ### Git history limitation
 
 `git rev-list --count HEAD` is greater than 12, but `git log --format=%ad --date=short | sort -u` shows only four distinct calendar days (15, 17, 19 and 20 December 2026). The 8-calendar-day requirement is therefore not met. No commit dates were backdated or fabricated.
+
+## Fresh-clone reproduction audit (2026-12-20)
+
+A separate clone was made at `/tmp/zomato-fresh-audit` from local `main` at commit `01ba52c`, using the existing Python 3.12 virtual environment. The clone ran from the repository root with `PYTHONPATH=.`.
+
+```bash
+python data/generate_data.py
+PYTHONPATH=. python scripts/partA_clean_and_audit.py
+PYTHONPATH=. python scripts/partB1_regression.py
+PYTHONPATH=. python scripts/partB2_classification.py
+PYTHONPATH=. python scripts/verify_partB.py
+PYTHONPATH=. python scripts/partB3_neural_challenger.py
+PYTHONPATH=. python scripts/partC_customer_intelligence.py
+PYTHONPATH=. python tests/api_checks.py
+PYTHONPATH=. python mlops/pipeline_gates.py
+PYTHONPATH=. python mlops/drift.py
+PYTHONPATH=. python scripts/verify_partE.py
+PYTHONPATH=. python scripts/partD_build_index.py
+PYTHONPATH=. python scripts/partD_development.py
+PYTHONPATH=. python scripts/partD_support_assistant.py
+PYTHONPATH=. python scripts/verify_partD.py
+PYTHONPATH=. python scripts/partD_compare.py
+```
+
+All commands exited with status 0. The regenerated Part A split files, the eight supplied datasets, both saved joblib pipelines, the threshold file and the neural checkpoint were byte-identical to the committed files. The regenerated B1, B2, B3, C and D reports matched the committed reports. The full Part D run reproduced judge means `accuracy 3.5625, groundedness 3.0625, relevance 3.0, tone 3.375, safety 1.9375` and `Support evaluation complete`. The new clone used local model files copied from the existing `.local_models/` cache; the public download was not repeated. The Docker image build was not repeated because Docker is not installed. The only file differences in the clone were whitespace padding in `reports/partD_human_review.md` and a `1e-17` floating-point difference in one cross-validation standard deviation in `experiments/experiment_log.csv`. Both expected results were unchanged.
