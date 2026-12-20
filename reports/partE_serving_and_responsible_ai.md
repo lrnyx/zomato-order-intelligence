@@ -58,13 +58,18 @@ lifespan runs. It verifies:
   PyTorch (`--index-url https://download.pytorch.org/whl/cpu`), and starts
   Uvicorn with host `0.0.0.0` and port `8000`.
 
-Docker is not installed on this MacBook Air. The brief permits this
-alternative: the Dockerfile is committed and graded by reading, while the same
-API was run locally with Uvicorn. `GET /health` returned `{"status":"ok"}` and
-`GET /info` returned HTTP 200. Inside a container, `/support/ask` may return
-the refusal string with `refused: true` because the Chroma store and local
-model downloads are gitignored and absent from the build context; this is
-allowed by the brief and is the existing fail-safe behaviour of
+Docker is installed and working on the development MacBook Air (Apple Silicon,
+arm64). The image was built with
+`docker build -t zomato-order-intelligence:latest .` and run with
+`docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence:latest`.
+`docker ps` showed the container running, `GET /health` returned
+`{"status":"ok"}`, and `GET /info` returned HTTP 200. Docker logs showed
+application startup complete, Uvicorn on port 8000, and HTTP 200 for both
+requests. Only `/health` and `/info` were tested inside the container; the
+prediction and support endpoints were not tested inside Docker. Inside a
+container, `/support/ask` may return the refusal string with `refused: true`
+because the Chroma store and local model downloads are gitignored and absent
+from the build context; this is the existing fail-safe behaviour of
 `app/support.py`.
 
 ## Release gates
@@ -346,5 +351,5 @@ were fabricated or backdated. All Part E work is committed on `main`.
 `README.md` contains the project description, layout, exact reproduction
 commands in execution order with expected one-line outputs, free-path choices
 (local Qwen model, all-MiniLM embeddings, MS MARCO cross-encoder, ChromaDB,
-Dockerfile written but Docker unavailable locally, CPU-only PyTorch in Docker)
+Docker image built and health-checked locally, CPU-only PyTorch in Docker)
 and instructions to run the API.

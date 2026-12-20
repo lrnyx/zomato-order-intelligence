@@ -16,7 +16,7 @@ Build a system that estimates delivery time, predicts cancellation risk, analyse
 | B | ETA regression, cancellation classification and neural-network challenger | Complete |
 | C | Customer segmentation, anomaly detection and recommendations | Complete |
 | D | Support-ticket classification and retrieval-augmented generation | Complete (human review: 2.50/5; not for unattended use) |
-| E | API, packaging, release gates, monitoring, drift, responsible AI | Complete (Docker build not executable locally) |
+| E | API, packaging, release gates, monitoring, drift, responsible AI | Complete (Docker image built; `/health` and `/info` checked in the container) |
 
 ## Repository layout
 
@@ -71,6 +71,7 @@ The raw file intentionally contains duplicates, missing values, inconsistent tex
 | `tickets.csv` | `ticket_id`: ticket identifier; `text`: complaint text; `category`: one of `delivery_delay`, `refund`, `wrong_item`, `payment_failure`, `food_quality`, `account`. |
 | `help_center.json` | 18 synthetic policy documents, each with `doc_id` and `text`. |
 | `golden_set.json` | 16 evaluation questions with their `expected_doc_id` identifying the relevant policy document. |
+| `oos_questions.json` | 8 out-of-scope questions used by `scripts/partD_rank.py` to test threshold refusals. |
 | `anomaly_truth.csv` | `order_id` of the 120 injected abnormal baskets (25–39 items and INR 14,000–40,000). Used only for scoring anomaly detection in Part C. |
 
 ### Part A output datasets
@@ -222,7 +223,9 @@ Greedy generation overrides sampling defaults from the Qwen checkpoint.
   Evaluation batches the same greedy generator and strict JSON parser.
 - sentence-transformers/all-MiniLM-L6-v2 supplies normalized mean-pooled embeddings.
   Chroma persists cosine vectors under .chroma/. The public model weights under
-  .local_models/ and the index are excluded from Git.
+  .local_models/ and the index are excluded from Git. The index can be rebuilt
+  from data/help_center.json with scripts/partD_build_index.py. The brief names
+  chroma_store/; this repository keeps its existing working .chroma/ path.
 - cross-encoder/ms-marco-MiniLM-L-6-v2 reranks ten fused candidates. Initial
   automatic loading produced NaN scores even with eager attention. Strict loading
   from safetensors, eager attention and double precision produced finite distinct
@@ -356,16 +359,29 @@ Expected health response: `{"status":"ok"}`. Interactive API docs are at
 models under `.local_models/`; without the Chroma index or model downloads,
 `/support/ask` returns the existing refusal with `refused: true`.
 
-Docker is not installed on the development MacBook Air, so the image build was
-not executed. The committed `Dockerfile` uses `python:3.12-slim`, installs
-pinned requirements and CPU-only PyTorch before copying the code, and starts
-Uvicorn on `0.0.0.0:8000`. On a Docker host:
+Docker is installed and working on the development MacBook Air (Apple Silicon,
+arm64). The committed `Dockerfile` uses `python:3.12-slim`, installs pinned
+requirements and CPU-only PyTorch before copying the code, and starts Uvicorn
+on `0.0.0.0:8000`. The image was built and run on 20 December 2026:
 
 ```bash
-docker build -t zomato-order-intelligence .
-docker run --rm -p 8000:8000 zomato-order-intelligence
-curl http://127.0.0.1:8000/health
+docker build -t zomato-order-intelligence:latest .
+docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence:latest
+docker ps
+curl http://localhost:8000/health
+curl http://localhost:8000/info
 ```
+
+Results: the build completed successfully; `docker ps` showed `zomato-api`
+running with `0.0.0.0:8000->8000/tcp`; `/health` returned `{"status":"ok"}`;
+and `/info` returned HTTP 200 with the ETA, cancellation-risk and support model
+details. Docker logs showed `Application startup complete`, Uvicorn on port
+8000, and HTTP 200 for `GET /health` and `GET /info`. Only `/health` and
+`/info` were tested inside the container; `/predict/eta`,
+`/predict/cancel-risk` and `/support/ask` were not tested inside Docker.
+`/support/ask` inside a container returns the refusal string with
+`refused: true` because `.chroma/` and `.local_models/` are excluded by
+`.dockerignore`.
 
 ### Free-path choices
 
@@ -375,7 +391,7 @@ curl http://127.0.0.1:8000/health
 | Embeddings (Part D) | Local `sentence-transformers/all-MiniLM-L6-v2` |
 | Re-ranker (Part D) | Local `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Vector store (Part D) | Local in-process ChromaDB under `.chroma/` |
-| Docker (Part E) | Dockerfile committed; Docker unavailable locally, so Uvicorn was run locally |
+| Docker (Part E) | `Dockerfile` built and run locally on arm64 macOS; `/health` and `/info` checked in the container |
 | Hosting | Public GitHub repository on `main` |
 
 ### Git history note

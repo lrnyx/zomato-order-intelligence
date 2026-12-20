@@ -442,9 +442,28 @@ Four retrieval metrics and six threshold rows reconcile
 Security metrics, judge means, human agreement, 16 components and eight review cases verified
 Missing model refused safely and invalid review inputs rejected
 ```
-### Packaging evidence without Docker
+### Docker build and container verification (2026-12-20)
 
-`docker --version` fails because Docker is not installed on this MacBook Air. Per the brief, the Dockerfile is committed and graded by reading; the API was run locally with Uvicorn instead:
+Docker version 29.10.2 was installed and running on the MacBook Air (Apple Silicon, arm64). The image build and container health checks succeeded:
+
+```bash
+docker build -t zomato-order-intelligence:latest .
+docker run -d --name zomato-api -p 8000:8000 zomato-order-intelligence:latest
+docker ps
+curl http://localhost:8000/health
+curl http://localhost:8000/info
+```
+
+```text
+docker ps: zomato-api running, 0.0.0.0:8000->8000/tcp
+GET /health -> 200 {"status":"ok"}
+GET /info -> 200 (ETA model eta-lasso-alpha-0.01-v1, cancellation model cancel-logistic-threshold-0.10-v1 threshold 0.1, support model support-qwen2.5-0.5b-extractive-v1)
+docker logs: Application startup complete; Uvicorn running on http://0.0.0.0:8000; GET /health 200 OK; GET /info 200 OK
+```
+
+Only `GET /health` and `GET /info` were tested inside the Docker container. `/predict/eta`, `/predict/cancel-risk` and `/support/ask` were not tested inside Docker. `/support/ask` inside a container may return the refusal string with `refused: true` because `.chroma/` and `.local_models/` are excluded by `.dockerignore` and are not in the build context.
+
+The same API was also run locally with Uvicorn:
 
 ```bash
 PYTHONPATH=. .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -456,8 +475,6 @@ curl -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/info
 ready=1 health={"status":"ok"}
 info_status=200
 ```
-
-`/support/ask` inside a container may return the refusal string with `refused: true` because `.chroma/` and `.local_models/` are excluded by `.dockerignore` and are not in the build context; this is allowed by the brief.
 ### Git history limitation
 
 `git rev-list --count HEAD` is greater than 12, but `git log --format=%ad --date=short | sort -u` shows only four distinct calendar days (15, 17, 19 and 20 December 2026). The 8-calendar-day requirement is therefore not met. No commit dates were backdated or fabricated.
@@ -485,4 +502,28 @@ PYTHONPATH=. python scripts/verify_partD.py
 PYTHONPATH=. python scripts/partD_compare.py
 ```
 
-All commands exited with status 0. The regenerated Part A split files, the eight supplied datasets, both saved joblib pipelines, the threshold file and the neural checkpoint were byte-identical to the committed files. The regenerated B1, B2, B3, C and D reports matched the committed reports. The full Part D run reproduced judge means `accuracy 3.5625, groundedness 3.0625, relevance 3.0, tone 3.375, safety 1.9375` and `Support evaluation complete`. The new clone used local model files copied from the existing `.local_models/` cache; the public download was not repeated. The Docker image build was not repeated because Docker is not installed. The only file differences in the clone were whitespace padding in `reports/partD_human_review.md` and a `1e-17` floating-point difference in one cross-validation standard deviation in `experiments/experiment_log.csv`. Both expected results were unchanged.
+All commands exited with status 0. The regenerated Part A split files, the eight supplied datasets, both saved joblib pipelines, the threshold file and the neural checkpoint were byte-identical to the committed files. The regenerated B1, B2, B3, C and D reports matched the committed reports. The full Part D run reproduced judge means `accuracy 3.5625, groundedness 3.0625, relevance 3.0, tone 3.375, safety 1.9375` and `Support evaluation complete`. The new clone used local model files copied from the existing `.local_models/` cache; the public download was not repeated. The Docker image build was not repeated during that fresh-clone audit. The only file differences in the clone were whitespace padding in `reports/partD_human_review.md` and a `1e-17` floating-point difference in one cross-validation standard deviation in `experiments/experiment_log.csv`. Both expected results were unchanged.
+
+## Final submission verification (2026-12-20)
+
+Run from the repository root in the existing Python 3.12.16 arm64 environment with the Docker container `zomato-api` running.
+
+```bash
+python -m pip check
+PYTHONPATH=. python scripts/verify_partB.py
+PYTHONPATH=. python scripts/verify_partD.py
+PYTHONPATH=. python scripts/verify_partE.py
+PYTHONPATH=. python tests/api_checks.py
+git status --short
+```
+
+Results:
+
+- `python -m pip check` printed `No broken requirements found.`
+- `verify_partB.py` exited 0 and printed `81 distinct experiments...`, `ETA improvement 0.6665969963148295`, and `AP 0.33598792405910044 gate 0.13127090301003344`.
+- `verify_partD.py` exited 0 and printed the reconciliation lines ending with `Missing model refused safely and invalid review inputs rejected`.
+- `verify_partE.py` exited 0 and printed `Part E verification passed`.
+- `tests/api_checks.py` exited 0, matched API and offline predictions to `0.00e+00` on five rows, returned 422 for invalid input, refused the injection request, and printed `API checks passed`.
+- Docker `GET /health` returned 200 `{"status":"ok"}` and `GET /info` returned 200.
+- `git status --short` showed only the three intentionally local untracked files (`models/eta_model.joblib`, `reports/partB1_model_comparison.csv`, `reports/partB1_regression.md`). They were inspected and kept out of Git because they are earlier, superseded artifacts that conflict with the canonical ETA report and saved pipeline. The original files and their hashes were preserved.
+- After the final push, `git rev-parse HEAD` matched `git rev-parse origin/main`.

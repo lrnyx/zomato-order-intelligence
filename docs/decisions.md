@@ -85,6 +85,6 @@
 | Rare-event instability in city segments | High | Medium | Report small positive counts, fairness metrics and human-oversight bands |
 | Personal data leaks through tickets or logs | Low | High | No identifiers in logs; classify every field; mask output with existing guardrails |
 | Alert fatigue from low precision | Medium | Medium | Use three oversight bands and monitor last-100 flag rate |
-| Docker image build not tested locally | High | Medium | Dockerfile follows the brief and local Uvicorn run is verified; build on a Docker host before release |
+| Container endpoints beyond health and info not tested locally | Medium | Medium | Image built and `/health`, `/info` verified in Docker on arm64 macOS; test `/predict/eta`, `/predict/cancel-risk` and `/support/ask` in Docker before release |
 | Pinned dependencies drift or break | Low | Medium | Pinned `requirements.txt`, `pip check`, release gates before update |
 | Git history does not meet the 8-day requirement | High | Medium | Document honestly; preserve existing history; do not backdate commits |
