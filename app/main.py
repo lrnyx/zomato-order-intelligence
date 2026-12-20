@@ -6,13 +6,17 @@ saved pipelines and build_features step that were used during training.
 from contextlib import asynccontextmanager
 import json
 from pathlib import Path
+import time
 from typing import Literal
 
 from fastapi import FastAPI, Request
 import joblib
+import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sklearn.metrics import r2_score
 
+from mlops.monitoring import PredictionMonitor
 from src.features import CAT, NUM
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +34,8 @@ RAW_INPUTS = [
     "distance_km", "prep_time_min", "rider_load", "weather",
     "payment_mode", "promo_used",
 ]
+
+MONITOR = PredictionMonitor()
 
 
 class OrderInput(BaseModel):
@@ -84,6 +90,13 @@ async def lifespan(app):
     app.state.eta_pipeline = joblib.load(ETA_MODEL_PATH)
     app.state.cancel_pipeline = joblib.load(CANCEL_MODEL_PATH)
     app.state.threshold = float(json.loads(THRESHOLD_PATH.read_text())["threshold"])
+    # Model-level ETA confidence: test R2 computed from the saved pipeline.
+    try:
+        test = pd.read_csv(ROOT / "data/test.csv")
+        predictions = np.asarray(app.state.eta_pipeline.predict(test), dtype=float)
+        app.state.eta_confidence = float(r2_score(test["delivery_time_min"], predictions))
+    except Exception:
+        app.state.eta_confidence = 0.0
     app.state.support_ready = warm_support()
     yield
 
@@ -141,19 +154,41 @@ def info(request: Request):
 
 @app.post("/predict/eta")
 def predict_eta(payload: OrderInput, request: Request):
-    rows = order_frame(payload)
-    prediction = float(request.app.state.eta_pipeline.predict(rows)[0])
+    start = time.perf_counter()
+    try:
+        rows = order_frame(payload)
+        prediction = float(request.app.state.eta_pipeline.predict(rows)[0])
+    except Exception:
+        latency = (time.perf_counter() - start) * 1000
+        MONITOR.record("/predict/eta", ETA_VERSION, None, None, latency, error=True)
+        raise
+    latency = (time.perf_counter() - start) * 1000
+    MONITOR.record(
+        "/predict/eta", ETA_VERSION, prediction, request.app.state.eta_confidence, latency
+    )
     return {"eta_minutes": prediction, "model_version": ETA_VERSION}
 
 
 @app.post("/predict/cancel-risk")
 def predict_cancel_risk(payload: OrderInput, request: Request):
-    rows = order_frame(payload)
-    probability = float(request.app.state.cancel_pipeline.predict_proba(rows)[0, 1])
+    start = time.perf_counter()
+    try:
+        rows = order_frame(payload)
+        probability = float(request.app.state.cancel_pipeline.predict_proba(rows)[0, 1])
+    except Exception:
+        latency = (time.perf_counter() - start) * 1000
+        MONITOR.record("/predict/cancel-risk", CANCEL_VERSION, None, None, latency, error=True)
+        raise
+    latency = (time.perf_counter() - start) * 1000
     threshold = request.app.state.threshold
+    flag = int(probability >= threshold)
+    confidence = max(probability, 1 - probability)
+    MONITOR.record(
+        "/predict/cancel-risk", CANCEL_VERSION, probability, confidence, latency, flag=flag
+    )
     return {
         "cancel_probability": probability,
-        "flag": int(probability >= threshold),
+        "flag": flag,
         "threshold": threshold,
         "model_version": CANCEL_VERSION,
     }
