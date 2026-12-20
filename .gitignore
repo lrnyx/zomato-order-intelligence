@@ -16,3 +16,5 @@ __pycache__/
 .chroma/
 .cache/
 .local_models/
+# Part E local prediction logs
+logs/

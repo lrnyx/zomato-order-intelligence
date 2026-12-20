@@ -1,0 +1,14 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.chroma
+.local_models
+logs
+.env
+.env.*
+.DS_Store
+.freebuff
