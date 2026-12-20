@@ -35,8 +35,9 @@ for i in (0,2):
         right += int(row[j+1])
     assert f"Accuracy {right:.1f}%, invalid rate {invalid:.1f}%" in report
 print("Two confusion matrices and invalid counts reconcile with 100 tickets each")
-ranks, metrics, sweep, security, detection, content, output, means, component = blocks[4:]
-assert [len(t)-2 for t in blocks[4:]] == [16,4,6,20,3,7,8,5,16]
+ranks, metrics, sweep, security, detection, content, output, means, component, human_metrics, human_rows = blocks[4:]
+assert [len(t)-2 for t in blocks[4:13]] == [16,4,6,20,3,7,8,5,16]
+assert [len(t) for t in blocks[13:]] == [6,10]
 for j,row in enumerate(metrics[2:]):
     values = [float(r[j+2]) if r[j+2] != "miss" else float("inf") for r in ranks[2:]]
     assert sum(v <= 3 for v in values)/16 == float(row[1])
@@ -61,9 +62,22 @@ for key,value in means[2:]:
     assert abs(sum(c["judge"][key]["score"] for c in cases)/16-float(value)) <= 0.000051
 rows = list(tables(review))[0][2:]
 assert len(rows) == 8
-for row,c in zip(rows,cases):
+ratings = json.loads(Path("reports/partD_human_ratings.json").read_text())["scores"]
+assert len(ratings) == 8 and all(type(x) is int and 1 <= x <= 5 for x in ratings)
+for row,c,s in zip(rows,cases,ratings):
     assert row[1:4] == [c["question"], c["reference"], c["answer"]]
-print("Security metrics, judge means, 16 components and eight review cases verified")
+    assert int(row[4]) == s
+judge_scores = [c["judge"]["accuracy"]["score"] for c in cases[:8]]
+mae = sum(abs(h-j) for h,j in zip(ratings,judge_scores))/8
+share = sum(abs(h-j) <= 1 for h,j in zip(ratings,judge_scores))/8
+assert human_metrics[2][1] == f"{sum(ratings)/8:.2f}"
+assert human_metrics[3][1] == f"{sum(judge_scores)/8:.2f}"
+assert human_metrics[4][1] == f"{mae:.3f}"
+assert human_metrics[5][1] == f"{share:.2%}"
+assert ratings[2] == 1 and judge_scores[2] == 5
+for row,h,j in zip(human_rows[2:],ratings,judge_scores):
+    assert int(row[1]) == h and int(row[2]) == j and int(row[3]) == abs(h-j)
+print("Security metrics, judge means, human agreement, 16 components and eight review cases verified")
 
 from unittest.mock import patch
 from app.support import REFUSAL, answer

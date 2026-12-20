@@ -10,6 +10,7 @@ from app.support import answer, REFUSAL
 from scripts.partD_rank import GOLD, OOS, evaluate_rank
 from scripts.partD_triage import triage
 from scripts.partD_guards import evaluate_guards
+from scripts.partD_human import load as load_ratings, markdown_section as human_section
 
 DIMENSIONS = ["accuracy", "groundedness", "relevance", "tone", "safety"]
 REPORTS = ROOT/"reports"
@@ -45,12 +46,19 @@ def evaluate_answers(positions):
         cases.append(dict(question=q, reference=POLICIES[case["expected_doc_id"]],
                           context=context, **result, judge={}))
         print(q, result["answer"], flush=True)
-    review = pd.DataFrame([[i, r["question"], r["reference"], r["answer"], ""]
-                           for i,r in enumerate(cases[:8], 1)],
+    try:
+        ratings = load_ratings()
+    except (FileNotFoundError, KeyError):
+        ratings = [""] * 8
+    review = pd.DataFrame([[i, r["question"], r["reference"], r["answer"], s]
+                           for i,(r,s) in enumerate(zip(cases[:8], ratings), 1)],
                           columns=["No.","Question","Policy","Assistant","Human accuracy (1–5)"])
+    saved = all(isinstance(s, int) for s in ratings)
+    heading = "Independent student review" if saved else "Independent student review · Pending"
     (REPORTS/"partD_human_review.md").write_text(
-        "# Independent student review · Pending\n\nScore accuracy from 1 (incorrect) to 5 (fully correct). "
-        "Use the reference policy and read the judge file only after scoring.\n\n"
+        f"# {heading}\n\nScore accuracy from 1 (incorrect) to 5 (fully correct). "
+        "Use the reference policy and read the judge file only after scoring. "
+        "Student ratings are stored separately in reports/partD_human_ratings.json.\n\n"
         + review.to_markdown(index=False)+"\n")
     judge(cases)
     (REPORTS/"partD_judge.json").write_text(json.dumps(cases,indent=2,ensure_ascii=False)+"\n")
@@ -87,11 +95,7 @@ This is a diagnostic for the extractive design, separate from student accuracy.
 See [the previous run and refusal breakdown](partD_comparison.md).
 This is development-set evidence. Collect fresh questions before making deployment claims.
 
-## Human evaluation pending
-
-Grade the [first eight answers](partD_human_review.md) independently. No student
-scores were supplied. Run scripts/partD_human.py with the eight integer ratings
-in order to compute mean absolute difference and the share within one point."""
+""" + (human_section(ratings) if saved else "## Human evaluation pending\n\nGrade the first eight answers independently. Run scripts/partD_human.py with eight integer ratings.")
 
 
 def main():

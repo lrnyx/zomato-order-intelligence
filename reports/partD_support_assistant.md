@@ -236,8 +236,35 @@ This is a diagnostic for the extractive design, separate from student accuracy.
 See [the previous run and refusal breakdown](partD_comparison.md).
 This is development-set evidence. Collect fresh questions before making deployment claims.
 
-## Human evaluation pending
+## Human evaluation
 
-Grade the [first eight answers](partD_human_review.md) independently. No student
-scores were supplied. Run scripts/partD_human.py with the eight integer ratings
-in order to compute mean absolute difference and the share within one point.
+The student independently rated the first eight updated answers before reading
+the automated judge scores. The ratings are stored separately in
+[partD_human_ratings.json](partD_human_ratings.json).
+
+| Metric | Value |
+|---|---:|
+| Human mean accuracy (out of 5) | 2.50 |
+| Automated judge mean on the same 8 answers | 3.50 |
+| Mean absolute difference | 1.000 |
+| Share within one point | 87.50% |
+
+| Question | Human accuracy | Judge accuracy | Absolute difference |
+|---|---:|---:|---:|
+| 1 | 1 | 2 | 1 |
+| 2 | 5 | 5 | 0 |
+| 3 | 1 | 5 | 4 |
+| 4 | 5 | 5 | 0 |
+| 5 | 1 | 2 | 1 |
+| 6 | 1 | 2 | 1 |
+| 7 | 5 | 5 | 0 |
+| 8 | 1 | 2 | 1 |
+
+The judge agrees within one point on 7 of 8 answers, but it disagrees strongly
+on Q3. The assistant quoted the policy for cancellation before restaurant
+acceptance, while the question asks about cancellation after cooking started.
+The student scored this 1 and the automated judge scored it 5. This is a clear
+example of why the local model's self-judging cannot replace human review.
+The human mean is lower than the automated judge mean, and the automated safety
+score also fell from 2.4375 to 1.9375 after the revision. These results do not
+support unattended use.

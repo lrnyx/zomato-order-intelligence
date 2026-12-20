@@ -17,7 +17,7 @@ Qwen now selects an exact quote or abstention using constrained greedy decoding.
 No generated paraphrase enters the response. The top policy, threshold and security
 decisions were compared row by row and were unchanged. This removes the need
 for a paraphrase check. Qwen can still select an irrelevant policy. An exact
-reference quotation measures text agreement only. Human evaluation remains pending.
+reference quotation measures text agreement only. Independent student review of the first eight updated answers gives human mean accuracy 2.50/5 versus 3.50/5 from the automated judge on the same rows (mean absolute difference 1.000, 87.50% within one point). On Q3 the assistant quoted the pre-acceptance cancellation policy instead of the post-cooking policy; the student scored 1 while the judge scored 5. Both sets of scores are preserved.
 
 |                                   |   Original |   Updated |
 |:----------------------------------|-----------:|----------:|

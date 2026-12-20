@@ -196,11 +196,16 @@ Reranking won the Hit@3 tie on MRR. Cosine threshold 0.30 admitted 16/16 golden
 questions and rejected 6/8 outside questions, giving 22/24 correct gate decisions.
 This measures threshold behavior only. The same small set informed selection.
 
-Review [eight answers](reports/partD_human_review.md) before opening the
-[automated evaluation](reports/partD_support_assistant.md). Keep ratings separately
-because rerunning evaluation regenerates the blank review form. To compare ratings,
-run `python scripts/partD_human.py` followed by eight space-separated integer scores
-from 1 to 5 in review order. Human evaluation remains pending.
+Review the [eight answers](reports/partD_human_review.md) and the
+[automated evaluation](reports/partD_support_assistant.md). Student ratings are
+stored separately in `reports/partD_human_ratings.json` so rerunning evaluation
+preserves them. The student gave 1, 5, 1, 5, 1, 1, 5, 1 in review order.
+Human mean accuracy is 2.50/5 versus 3.50/5 from the automated judge on the same
+eight rows. Mean absolute difference is 1.000 and 87.50% of ratings are within
+one point. On Q3 the human score is 1 and the judge score is 5 because the wrong
+cancellation-stage policy was quoted. Both sets of scores are preserved.
+Run `python scripts/partD_human.py` to recompute agreement from the saved ratings,
+or add `--save` with eight integer scores to store new ratings.
 
 Zero-shot accuracy was 48% with 28% invalid outputs. Few-shot accuracy was
 43% with 2% invalid. Examples improved formatting but increased confusion

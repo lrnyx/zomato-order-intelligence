@@ -130,7 +130,13 @@ step. The latter added wrong selections. The final single-source design prioriti
 traceability and still needs improvement. The same local model graded its own
 outputs. Reasons are limited to 20 tokens and can be truncated. See the
 [report](../reports/partD_support_assistant.md) and [independent review form](../reports/partD_human_review.md).
-No human scores or agreement results have been recorded.
+Student ratings are stored separately in reports/partD_human_ratings.json.
+The student rated the first eight updated answers: 1, 5, 1, 5, 1, 1, 5, 1.
+Human mean accuracy is 2.50/5. The automated judge mean on the same eight rows
+is 3.50/5. Mean absolute difference is 1.000 and 7 of 8 answers (87.50%) agree
+within one point. On Q3 the assistant quoted the pre-acceptance cancellation
+policy for a post-cooking cancellation question; the student scored 1 and the
+judge scored 5. Both human and automated scores are preserved.
 
 ## Part D · Refusal investigation
 
@@ -177,4 +183,9 @@ The safety score regression warrants independent review. For example, the
 judge's gift-card explanation rejects the same no-cash condition that appears
 in the policy. Another material issue is that the assistant can apply a policy
 for the wrong cancellation stage. A quote alone cannot guarantee relevance.
-The earlier UPI answer also became a refusal. No student ratings were supplied.
+The earlier UPI answer also became a refusal. The student's final independent
+ratings were supplied for the first eight updated answers: 1, 5, 1, 5, 1, 1, 5, 1.
+Human mean accuracy is 2.50/5 versus 3.50/5 from the automated judge on the same
+rows, with mean absolute difference 1.000 and 87.50% within one point. The Q3
+disagreement (human 1, judge 5) remains visible. The automated safety score
+decreased from 2.4375 to 1.9375 and is not hidden.

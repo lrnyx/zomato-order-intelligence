@@ -51,6 +51,18 @@ if __name__ == "__main__":
     measured = [g["quote_similarity"] for g in failed if "quote_similarity" in g]
     details = pd.DataFrame([[i,stage(a),stage(b)] for i,(a,b) in enumerate(zip(old,new),1)],
                            columns=["Golden row","Original","Updated"])
+    from scripts.partD_human import load as load_ratings, summary as human_summary
+    try:
+        human = human_summary(load_ratings())
+        human_text = (
+            f"Independent student review of the first eight updated answers gives "
+            f"human mean accuracy {human['human_mean']:.2f}/5 versus {human['judge_mean']:.2f}/5 "
+            f"from the automated judge on the same rows (mean absolute difference {human['mae']:.3f}, "
+            f"{human['within_one']:.2%} within one point). On Q3 the assistant quoted the "
+            f"pre-acceptance cancellation policy instead of the post-cooking policy; the student "
+            f"scored 1 while the judge scored 5. Both sets of scores are preserved.")
+    except (FileNotFoundError, KeyError, ValueError):
+        human_text = "Human evaluation remains pending."
     Path("reports/partD_comparison.md").write_text(f"""# Part D refusal investigation
 
 The [original run](https://github.com/lrnyx/zomato-order-intelligence/tree/d8ed8f3/reports)
@@ -70,7 +82,7 @@ Qwen now selects an exact quote or abstention using constrained greedy decoding.
 No generated paraphrase enters the response. The top policy, threshold and security
 decisions were compared row by row and were unchanged. This removes the need
 for a paraphrase check. Qwen can still select an irrelevant policy. An exact
-reference quotation measures text agreement only. Human evaluation remains pending.
+reference quotation measures text agreement only. {human_text}
 
 {comparison.to_markdown(floatfmt='.4f')}
 
